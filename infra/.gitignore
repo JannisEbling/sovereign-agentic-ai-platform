@@ -1,0 +1,13 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+tfplan
+plan.json
+crash.log
+override.tf
+override.tf.json
+.terraform.tfstate.lock.info
+repomix-output.xml

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrit-ai-security-gate"
+version = "0.2.0"
+description = "Automated AI Red Teaming & Compliance CI/CD Gate using Microsoft PyRIT against a P&C Claims & Fraud-Ring Agent"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "pydantic>=2.9.0",
+  "networkx>=3.4.0",
+  "httpx>=0.28.0",
+  "pyrit>=1.2.0",
+  "scikit-learn>=1.5.0",
+  "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2.0"]
+azure = ["azure-identity>=1.17.0"]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+packages = ["demo_agent", "redteam", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

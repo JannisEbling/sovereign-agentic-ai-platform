@@ -1,2 +1,5 @@
-changes.xml
-apply_xml.py
+node_modules/
+dist/
+.env
+.DS_Store
+repomix-output.xml

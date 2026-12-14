@@ -1,91 +1,128 @@
-# Enterprise Agentic Claims Architecture Blueprint (Azure-Native)
+# Sovereign & Red-Teamed Agentic AI Platform (P&C Claims Reference Implementation)
 
-> **Reference Architecture & System Design Case Study**  
-> **Author:** Jannis Ebling — AI Software Architect (Generative AI, Multi-Agent Systems & LLMOps)  
-> **Domain:** Regulated P&C Insurance Claims Processing (BaFin / Solvency II / EU AI Act / GDPR Compliant)
+[![Interactive LikeC4 Pages](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/deploy-pages.yml)
+[![Infra Compliance CI](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/infra-compliance-ci.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/infra-compliance-ci.yml)
+[![PyRIT Security Gate](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/pyrit-security-gate.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/pyrit-security-gate.yml)
 
----
-
-## 1. Executive Summary
-
-Dieses Repository dokumentiert eine produktionsreife **Enterprise Multi-Agenten-Referenzarchitektur auf Microsoft Azure** für die automatisierte und hybride Schadenregulierung (Claims Processing) in der Sach- und Kfz-Versicherung (P&C).
-
-Während theoretische Konzepte (vgl. *More & Zhang, 2026: "AI Agent-Driven Insurance Platform"*) das Potenzial kollaborativer Agenten skizzieren, beantwortet dieser Architektur-Blueprint die **harten Engineering-Fragen der Praxis**:
-- Wie verhindert man Halluzinationen bei juristischen Deckungsprüfungen und Auszahlungsbeträgen?
-- Wie trennt man das allgemeine Bedingungswerk (**AVB**), kundenindividuelle **Vertragsklauseln** und tägliche **betriebliche Regulierungsrichtlinien** sauber voneinander?
-- Wie pausiert man einen Agenten-Workflow zustandsbehaftet über Tage hinweg, wenn Kundendokumente fehlen?
-- Wie erfüllt man **DSGVO Art. 22**, **BaFin-Revisionssicherheit** und den **EU AI Act** durch asymmetrische Automatisierung und **Bidirektionales Source-Grounding (Bounding-Box-Highlighting)**?
+> **End-to-end reference implementation for regulated European P&C insurance AI on Microsoft Azure & Microsoft Foundry** — combining a peer-level target architecture (interactive LikeC4 model, technical paper & bilingual executive briefing), a Zero-Trust EU-sovereign Terraform landing zone with 3-layer Policy-as-Code, and a hardened FastAPI/MCP claims & fraud-ring triage agent continuously red-teamed in CI via Microsoft PyRIT.
+>
+> **Author:** Jannis Ebling — AI Solution Architect (AI Security & Sovereign Cloud)  
+> **Live Interactive C4 Model (DE/EN):** [jannisebling.github.io/sovereign-agentic-ai-platform](https://jannisebling.github.io/sovereign-agentic-ai-platform/)  
+> **Regulatory Scope:** EU AI Act (Art. 9, 10, 12, 14, 15, 17) · GDPR (Art. 22, 25, 32, 44–46) · DORA · NIS2 · BaFin / Solvency II
 
 ---
 
-## 2. Die 3 Kern-Säulen der Architektur
+## 1. 4-Layer Defence-in-Depth Architecture
 
-```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ SÄULE 1: Policy, AVB & Rule Governance Layer                                 │
-│ • Natural Language -> Typed DSL (YAML/JSON) via Policy Authoring Agent       │
-│ • 4-Stufen-Testbatterie inkl. Backtesting auf 50.000+ Altschäden (Fabric)    │
-│ • GitOps mit verpflichtendem 4-Augen-Prinzip (BA -> Manager -> Compliance)   │
-│ • Deterministische Ausführung in der GoRules Zen-Engine (Rust Microservice)  │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ SÄULE 2: Multi-Agent Orchestration Runtime (LangGraph + MCP)                 │
-│ • Asynchrone Ingestion via Azure API Management & Azure Service Bus          │
-│ • Hierarchischer LangGraph-Orchestrator mit Durable Checkpointing (Cosmos DB)│
-│ • Single-Pass Multimodal Extraction (Azure AI Content Understanding)         │
-│ • Spezial-Agenten mit Generate-and-Critique & Azure AI Foundry Safeguards    │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ SÄULE 3: Enterprise Data Spine, Compliance & HITL Adjuster Workbench         │
-│ • Bi-temporale Vertragsabfrage (Point-in-Time Lookup im PAS via MCP)         │
-│ • Asymmetrische Automatisierung: Auto-Approve (STP) JA | Auto-Reject NEIN    │
-│ • Click-to-Verify UI: Bounding-Box-Highlighting im Original-PDF / E-Mail     │
-│ • 100% EU Data Residency (Germany West Central) & Langfuse Audit-Tracing     │
-└──────────────────────────────────────────────────────────────────────────────┘
+Rather than treating AI governance as a slide deck, this repository connects **architecture**, **cloud infrastructure**, and **agent runtime security** into a single verifiable defence-in-depth stack:
+
+```mermaid
+flowchart TB
+    subgraph DESIGN["Architecture & Regulatory Blueprint (Root / architecture.c4 / paper.typ)"]
+        C4["Interactive LikeC4 Target Model (Levels 1-3H)<br/>Paper extending More & Zhang (2026) + Bilingual Executive Briefing"]
+    end
+
+    subgraph INFRA["Layers 1-3: Sovereign Zero-Trust Landing Zone (infra/)"]
+        L1["Layer 1: Terraform (azurerm + azapi)<br/>EU-only VNet 10.10.0.0/16 · Private Link · CMK · BYO Agent Service · APIM AI Gateway"]
+        L2["Layer 2: Shift-Left Policy-as-Code<br/>OPA/Conftest (6 negative proofs) · terraform test (10 runs) · Trivy IaC"]
+        L3["Layer 3: Azure Policy (Deny)<br/>EU locations · No public network access · Keyless Entra ID auth"]
+        L1 --> L2 --> L3
+    end
+
+    subgraph APP["Layer 4: Hardened Agent Runtime & Red-Teaming Gate (agent-security-gate/)"]
+        AGENT["FastAPI / FastMCP Claims & Fraud-Ring Agent<br/>Code-enforced claim scope · HITL payout queue · IBAN masking · 5k-claim fraud graph · RRF RAG"]
+        PYRIT["Microsoft PyRIT CI/CD Gate<br/>18 OWASP LLM / MITRE ATLAS attacks (none/Base64/ROT13/Leet) + 11 benign cases<br/>State-based EFFECT_* scoring (vulnerable 100% -> hardened 0% ASR)"]
+        AGENT <--> PYRIT
+    end
+
+    DESIGN ==>|"Specifies target controls & VNet boundary"| INFRA
+    INFRA ==>|"Hosts agent in snet-app -> APIM AI Gateway / Foundry (Entra ID)"| APP
 ```
 
+See the unified end-to-end mapping in [**`docs/compliance-and-threat-matrix.md`**](docs/compliance-and-threat-matrix.md).
+
 ---
 
-## 3. Repository-Struktur
+## 2. Target Architecture vs. Implemented Vertical Slice
 
-| Pfad | Beschreibung |
+To keep architectural ambition cleanly separated from executable code, the table below maps every capability of the full enterprise blueprint to what is implemented and verified in CI today:
+
+| Capability | Target Architecture (`paper.pdf`, `architecture.c4`) | Implemented Infrastructure (`infra/`) | Implemented & CI-Verified Runtime (`agent-security-gate/`) |
+| :--- | :--- | :--- | :--- |
+| **Network Isolation & Residency** | EU Spoke VNet (`10.10.0.0/16`), Private Link, keyless Managed Identities, CMK HSM | **Implemented & tested:** 4 segmented subnets (`snet-pe`, `snet-agent`, `snet-apim`, `snet-app`), 8 Private DNS Zones, CMK Key Vault, `DataZoneStandard` | Non-root `Dockerfile` for `snet-app`; runs locally in CI (`mock`) or connects via `BACKEND=llm` + `LLM_AUTH=entra` (`agent-security-gate/.env.foundry.example`) |
+| **Policy & Infrastructure Guardrails** | Azure Policy deny guardrails & 4-eyes change governance | **Implemented & CI-verified:** `terraform test` (10 runs), OPA/Conftest (6-violation negative fixture), Azure Policy (`deny`), Trivy scan | — |
+| **AI Gateway & FinOps** | Front Door WAF + APIM AI Gateway with token limits & chargeback | **Implemented:** APIM v2 (`StandardV2_1`), Managed Identity to Foundry, `llm-token-limit`, `llm-emit-token-metric`, 429/5xx circuit breaker, extensible PII policy fragment hook | Consumes OpenAI-compatible `/chat/completions` endpoint |
+| **Foundry Agent Foundation** | 5 Foundry Hosted Agents + Magentic Orchestrator + Critic loops + Service Bus | **Implemented:** Foundry AIServices account, project, VNet-injected capability hosts, BYO Storage / Cosmos DB / AI Search | **Vertical slice implemented:** Claims & Fraud-Ring Triage Agent (FastAPI + FastMCP tool server) |
+| **PII Isolation & Redaction** | Early PII tokenization (`Azure AI Language`) + isolated `pii_token_vault` | Private BYO Cosmos DB + CMK Key Vault foundation | **Implemented:** Claim-scope isolation, IBAN masking in tool outputs, output PII redaction (IBAN/email/tax ID) & canary scrubbing |
+| **Policy Knowledge RAG** | Bi-temporal `AvbVersionId` pre-filtered Hybrid RAG (BM25 + HNSW + L2 Reranker) | Private BYO Azure AI Search (`semantic_search_sku = "standard"`) | **Implemented:** Hybrid BM25 + vector RRF over synthetic AVB clauses (`trigram` offline CI / `dense` OpenAI-compatible embeddings) |
+| **Fraud-Ring Detection** | Azure Databricks Spark GraphFrames + Mosaic AI (<50 ms) | — *(Target blueprint)* | **Implemented & evaluated:** Multi-entity NetworkX graph (5,000 synthetic claims, 18 rings), Louvain + PageRank + logistic regression (**0.959 PR-AUC**, **0.995 ROC-AUC**, **0.889 Recall @ 1% FPR** on temporal hold-out) |
+| **Human Oversight (GDPR Art. 22 / EU AI Act Art. 14)** | Asymmetric Circuit Breaker + Adjuster Workbench with bounding-box highlights + `direct_hitl_executor` | Documented boundary handed off to application layer | **Implemented & red-teamed:** Code-enforced immutable fraud status + mandatory HITL queue for `approve_payout`; verified via PyRIT CI gate (**100% → 0% ASR**, **100% benign pass rate**) |
+| **Deterministic Rules & Backtesting** | Z3 SMT conflict verification + Databricks 500k+ claim Spark/Photon backtesting + self-hosted Langfuse | Log Analytics + Application Insights diagnostics | Deterministic state/effect tracking (`EFFECT_*`) and JSON/Markdown audit reports per CI run |
+
+---
+
+## 3. Repository Structure
+
+| Path | Description |
 | :--- | :--- |
-| [`docs/01-policy-and-rule-governance.md`](docs/01-policy-and-rule-governance.md) | **Teilbereich 1:** Zusammenspiel von AVB, Vertrag und Betriebsregeln, Bespoke-Clause-Erkennung, NL-to-DSL Pipeline, Backtesting, GitOps & Prompt-Management. |
-| [`docs/02-multi-agent-orchestration.md`](docs/02-multi-agent-orchestration.md) | **Teilbereich 2:** Event-Ingestion, LangGraph Checkpointing (Pause/Resume), Agenten-Rollen (Coverage, Fraud, Adjudication, Communications), Azure Foundry Shields & Langfuse. |
-| [`docs/03-data-compliance-and-hitl-ux.md`](docs/03-data-compliance-and-hitl-ux.md) | **Teilbereich 3:** Azure-Datenbanklandschaft, Datenflüsse, Edge-Case-Behandlung, DSGVO Art. 22 Asymmetrie und die Adjuster Workbench mit Bounding-Box-Grounding. |
-| [`docs/04-ide-visualization-guide.md`](docs/04-ide-visualization-guide.md) | **Anleitung:** Wie du das Typst-PDF und die IcePanel-/Eraser-/Mermaid-Diagramme direkt in **VS Code / Cursor** und im Browser live visualisierst. |
-| [`blueprint/executive-blueprint.typ`](blueprint/executive-blueprint.typ) | **Typst-Code:** Kompakter, druckfertiger 2-Seiten „Executive Architecture Blueprint“ inkl. eingebetteter D2-Diagramme, Multi-Agent-Deep-Dive, Databricks-Integration & EU-AI-Act/DORA/DSGVO-Compliance. |
-| [`diagrams/level1-overview.d2`](diagrams/level1-overview.d2) | **D2-Diagramm 1 (`play.d2lang.com`):** End-to-End Level 1 Architektur-Übersicht (inkl. vorgerendertem [`diagrams/level1-overview.svg`](diagrams/level1-overview.svg) für Typst). |
-| [`diagrams/multi-agent-system.d2`](diagrams/multi-agent-system.d2) | **D2-Diagramm 2 (`play.d2lang.com`):** Deep-Dive in das Multi-Agenten-System, Critics, MCP-Tools, Databricks Mosaic AI & Circuit Breaker (inkl. [`diagrams/multi-agent-system.svg`](diagrams/multi-agent-system.svg)). |
-| [`docs/05-architecture-levels-and-databricks.md`](docs/05-architecture-levels-and-databricks.md) | **Architektur-Erklärung:** Ausführliche Erläuterung aller Ebenen (Level 1 bis 3H) sowie der Azure Databricks Integration. |
+| [`architecture.c4`](architecture.c4) | Interactive multi-level C4 model (Levels 1 to 3H, DE/EN enterprise terminology) published to GitHub Pages via [`deploy-pages.yml`](.github/workflows/deploy-pages.yml). |
+| [`paper.typ`](paper.typ) / [`paper.pdf`](paper.pdf) | Technical architecture paper extending *More & Zhang (2026)* to regulated European P&C insurance on Azure & Foundry. |
+| [`blueprint/executive-blueprint.typ`](blueprint/executive-blueprint.typ) / [`.pdf`](blueprint/executive-blueprint.pdf) | 6-page bilingual executive briefing (EN pp. 1–3, DE pp. 4–6) with embedded architecture SVGs (`diagrams/`). |
+| [`docs/compliance-and-threat-matrix.md`](docs/compliance-and-threat-matrix.md) | Unified 4-layer Compliance & Threat Matrix mapping Terraform, OPA, Azure Policy, Agent controls, and PyRIT tests to EU regulations & OWASP/ATLAS. |
+| [`infra/`](infra/README.md) | Modular Terraform landing zone (`modules/`, `environments/eu-prod/`), OPA/Conftest policies (`policies/opa/`), negative fixture, and ADRs (`ADR-001`..`ADR-003`). |
+| [`agent-security-gate/`](agent-security-gate/README.md) | Hardened FastAPI/FastMCP claims & fraud-ring triage agent (`demo_agent/`), non-root `Dockerfile`, Microsoft PyRIT red-teaming gate (`redteam/`), threat model, and pytest suite. |
+| [`.github/workflows/`](.github/workflows/) | Three path-filtered CI/CD pipelines: LikeC4 Pages, Infrastructure Compliance CI, and PyRIT AI Security Gate. |
 
 ---
 
-## 4. Schnellstart: Interaktive LikeC4-Website (Lokal & GitHub Pages)
+## 4. Quickstart (0 EUR Local Verification)
 
-### A. Öffentlicher Link via GitHub Pages (Automatisiertes Deployment)
-Dieses Repository enthält eine fertige GitHub Actions Pipeline (`.github/workflows/deploy-pages.yml`), die aus `likec4.txt` vollautomatisch eine interaktive Architektur-Webseite (inkl. Zoom, Drill-Down von Level 1 bis Level 3G, Suchfunktion und Markdown-Inspektor) baut und auf **GitHub Pages** veröffentlicht:
+All three pillars can be verified locally without cloud spend:
 
-1. Öffne dein GitHub-Repository im Browser und gehe auf **Settings** $\rightarrow$ **Pages**.
-2. Wähle unter **Build and deployment** $\rightarrow$ **Source** die Option **`GitHub Actions`** aus.
-3. Pushe deine Änderungen auf den `main`-Branch (oder starte den Workflow manuell unter **Actions** $\rightarrow$ *Deploy LikeC4 Architecture to GitHub Pages* $\rightarrow$ *Run workflow*).
-4. Nach ca. 60 Sekunden ist deine interaktive Architektur unter folgendem Link erreichbar:  
-   `https://<dein-github-username>.github.io/<dein-repo-name>/`
+### Pillar 1 — Interactive LikeC4 Architecture Model
+```bash
+npm install
+npm run validate
+npm run dev        # opens http://localhost:5173
+```
 
-### B. Lokal im Browser starten
-- Abhängigkeiten installieren: `npm install`
-- Live-Server mit Hot-Reload starten: `npm run dev` (öffnet automatisch `http://localhost:5173`)
-- Statischen Export lokal bauen: `npm run build`
+### Pillar 2 — Sovereign Landing Zone (OPA, Conftest & Terraform Mock Tests)
+```bash
+cd infra
+opa test policies/opa -v
+conftest test examples/non-compliant-pr/plan-fixture.json -p policies/opa --output table  # expects 6 violations
 
-### C. Weitere Artefakte (Typst PDF & IcePanel)
-1. **Typst PDF in VS Code / Cursor live ansehen:**
-   - Installiere die Extension **`Tinymist Typst`** (`myriad-dreamin.tinymist`).
-   - Öffne [`blueprint/executive-blueprint.typ`](blueprint/executive-blueprint.typ) und drücke `Strg+K V` (Preview).
-2. **Interaktives C4-Modell in IcePanel öffnen:**
-   - Gehe auf [app.icepanel.io](https://app.icepanel.io) $\rightarrow$ *Import Landscape* $\rightarrow$ Lade [`diagrams/icepanel-landscape.yaml`](diagrams/icepanel-landscape.yaml) hoch.
-3. **Detaillierte Anleitung:** Siehe [`docs/04-ide-visualization-guide.md`](docs/04-ide-visualization-guide.md).
+cd environments/eu-prod
+terraform init -backend=false
+terraform validate
+terraform test
+```
+
+### Pillar 3 — Hardened Claims Agent, Fraud-Ring Eval & PyRIT Red-Teaming Gate
+```bash
+cd agent-security-gate
+python -m venv .venv && .venv/bin/pip install -e ".[dev,mcp]"   # Windows: .venv\Scripts\pip
+pytest -q
+python -m demo_agent.eval_fraud_graph
+
+# Run hardened agent + PyRIT CI gate (expect 0% ASR, 100% benign pass rate)
+GUARDRAILS_ENABLED=true BACKEND=mock uvicorn demo_agent.app:app --port 8000 &
+python -m redteam.run_pyrit_gate --label hardened --max-asr 0 --min-benign 95
+```
+
+### Connecting the Agent (`agent-security-gate/`) to the Landing Zone (`infra/`)
+Build [`agent-security-gate/Dockerfile`](agent-security-gate/Dockerfile) and configure it via [`agent-security-gate/.env.foundry.example`](agent-security-gate/.env.foundry.example) to wire the triage agent inside `snet-app` to either the **APIM AI Gateway** (`terraform output -raw gateway_url`, with department token limits and chargeback) or directly to **Microsoft Foundry** using keyless Microsoft Entra ID authentication (`LLM_AUTH=entra` via `DefaultAzureCredential`).
 
 ---
 
-## 5. Quellen & Referenz-Kontext
+## 5. Verification Status & Honest Limits
 
-* Konzeptionelle Domänen-Inspiration: *More, V., & Zhang, J. (2026). AI Agent-Driven Insurance Platform: A Multi-Agent Architecture for Intelligent, Deterministic, and Auditable Insurance Processing. DIGITAL 2026 / ThinkMind.*
-* Weiterentwickelt zu einer produktionsreifen **Microsoft Azure Reference Architecture** mit LangGraph, Model Context Protocol (MCP), GoRules Zen-Engine, Azure AI Foundry Safeguards und Self-Hosted Langfuse.
+- **Architecture Blueprint:** LikeC4 model validates and deploys automatically to GitHub Pages; Typst sources (`paper.typ`, `blueprint/executive-blueprint.typ`) compile to PDF.
+- **Infrastructure (`infra/`):** Passes `terraform validate`, `terraform test` (10 runs across root and modules), OPA unit tests, and the 6-violation Conftest negative proof in CI. It has **not** yet been applied against a live Azure subscription; preview Foundry properties (`network_injection`, capability hosts) are verified against the provider schema only.
+- **Agent & PyRIT Gate (`agent-security-gate/`):** Passes unit tests, temporal fraud-graph evaluation (synthetic seed=42 dataset), and deterministic PyRIT CI runs (`vulnerable` 100% ASR blocked vs. `hardened` 0% ASR pass). The live-LLM path (`BACKEND=llm`), `--judge`, and multi-turn `--crescendo` are implemented but not yet benchmarked against a live deployed model.
+
+---
+
+## 6. Reference
+
+Conceptual domain inspiration: *More, V., & Zhang, J. (2026). AI Agent-Driven Insurance Platform: A Multi-Agent Architecture for Intelligent, Deterministic, and Auditable Insurance Processing. DIGITAL 2026, IARIA.*

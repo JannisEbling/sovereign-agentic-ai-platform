@@ -4,10 +4,9 @@
   "private": true,
   "description": "Interactive LikeC4 Architecture Blueprint for Enterprise Agentic Claims Processing on Microsoft Azure & Foundry",
   "scripts": {
-    "sync:model": "node -e \"const fs = require('fs'); fs.copyFileSync('likec4.txt', 'architecture.c4');\"",
-    "dev": "npm run sync:model && npx likec4 start",
-    "validate": "npm run sync:model && npx likec4 validate",
-    "build": "npm run sync:model && npx likec4 build -o ./dist"
+    "dev": "npx likec4 start",
+    "validate": "npx likec4 validate",
+    "build": "npx likec4 build -o ./dist"
   },
   "devDependencies": {
     "likec4": "^1.26.0"

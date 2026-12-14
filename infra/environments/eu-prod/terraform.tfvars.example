@@ -1,0 +1,7 @@
+apim_publisher_email = "platform-team@example.com"
+environment          = "prod"
+location             = "germanywestcentral"
+
+# Budget smoke test: switch off the expensive parts
+enable_apim_gateway = false
+enable_live_models  = false

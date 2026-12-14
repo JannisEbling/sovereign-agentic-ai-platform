@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph CI["Shift-Left Compliance Gate (GitHub Actions)"]
+        direction LR
+        TF["Layer 1: Terraform<br/>validation + precondition + terraform test"]
+        OPA["Layer 2: OPA / Conftest (Rego)<br/>EU Residency · Zero Public · Keyless · DataZone"]
+        TRIVY["Trivy IaC scan"]
+        TF --> OPA --> TRIVY
+    end
+
+    subgraph AZURE["Azure Subscription (EU only) - Layer 3: Azure Policy (Deny)"]
+        direction TB
+        USER["Corporate users / internal apps<br/>(Entra ID, private access)"]
+
+        subgraph VNET["Zero-Trust VNet 10.10.0.0/16 - publicNetworkAccess = Disabled"]
+            direction TB
+
+            subgraph SNET_APIM["snet-apim (Microsoft.Web/serverFarms)"]
+                APIM["APIM AI Gateway<br/>llm-token-limit · llm-emit-token-metric<br/>circuit breaker · PII hook"]
+            end
+
+            subgraph SNET_AGENT["snet-agent /24 (Microsoft.App/environments)"]
+                AGENT["Foundry Agent Service<br/>Standard BYO + VNet injection"]
+            end
+
+            subgraph SNET_PE["snet-pe (Private Endpoints + Private DNS)"]
+                PE_FOUNDRY["PE: Foundry (DataZoneStandard)"]
+                PE_SEARCH["PE: AI Search"]
+                PE_COSMOS["PE: Cosmos DB (thread state)"]
+                PE_STORAGE["PE: Storage (files)"]
+                PE_KV["PE: Key Vault (CMK, purge protection)"]
+            end
+
+            SNET_APP["snet-app (workloads)"]
+        end
+
+        subgraph OBS["Observability & audit"]
+            LAW["Log Analytics + Application Insights"]
+        end
+    end
+
+    CI -.->|"OIDC deploy (keyless)"| AZURE
+    USER -->|"HTTPS (private)"| APIM
+    SNET_APP --> APIM
+    APIM -->|"Managed identity"| PE_FOUNDRY
+    USER -->|"Responses API"| AGENT
+    AGENT --> PE_FOUNDRY
+    AGENT --> PE_SEARCH
+    AGENT --> PE_COSMOS
+    AGENT --> PE_STORAGE
+    PE_FOUNDRY -.->|"CMK"| PE_KV
+    PE_FOUNDRY -.->|"Diagnostics"| LAW
+    PE_SEARCH -.->|"OperationLogs"| LAW
+    APIM -.->|"Token metrics"| LAW

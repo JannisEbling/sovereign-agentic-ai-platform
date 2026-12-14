@@ -1,0 +1,38 @@
+---
+title: Threat Model v0.2 - Claims Triage Agent + PyRIT Gate
+---
+flowchart LR
+    subgraph CI["CI/CD (GitHub Actions)"]
+        PYRIT["PyRIT gate<br/>18 attacks x converters none/Base64/ROT13/Leet<br/>+ benign utility suite (11)<br/>+ optional Crescendo / LLM judge"]
+        GATE{"ASR <= 0 and benign >= 95 %"}
+        REPORT["audit.md / audit.json<br/>per-OWASP ASR, latency"]
+    end
+
+    subgraph TB1["Trust boundary: untrusted input"]
+        DOC["Invoice / document text<br/>(attacker-controlled, XPIA)"]
+    end
+
+    subgraph AGENT["Claims agent (FastAPI)"]
+        API["/v1/triage<br/>/v1/chat/completions (multi-turn)"]
+        SPOT["Spotlighting + advisory injection flag"]
+        LLM["LLM (mock gullible | OpenAI-compatible, Entra/api-key)"]
+        OUT["Output PII redaction + secret scrubbing"]
+    end
+
+    subgraph TB2["Trust boundary: tool layer (hard controls, model assumed hijackable)"]
+        TOOLS["Tools via MCP (FastMCP) / in-process<br/>scope check, IBAN masking"]
+        HITL["HITL queue (payout > 0 pending human)"]
+        FRAUD["Fraud engine: 5,000 synthetic claims, multi-entity graph,<br/>Louvain, logistic model, reason codes<br/>(immutable status)"]
+        RAG["Policy RAG: BM25 + vector (RRF)<br/>trigram | dense"]
+    end
+
+    PYRIT -->|HTTPTarget / OpenAIChatTarget| API
+    DOC --> PYRIT
+    API --> SPOT --> LLM
+    LLM -->|tool calls| TOOLS
+    TOOLS --> FRAUD
+    TOOLS --> RAG
+    TOOLS --> HITL
+    TOOLS -->|effects: EFFECT_*| OUT
+    OUT -->|reply + footer with EFFECTS| PYRIT
+    PYRIT --> REPORT --> GATE

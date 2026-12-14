@@ -1,0 +1,116 @@
+name: Infrastructure Compliance CI (Terraform, OPA, Conftest & Trivy)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-compliance-ci.yml"
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-compliance-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  opa-and-conftest:
+    name: Layer 2 - OPA Unit Tests & Conftest Negative Proof
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+
+      - name: Install Conftest
+        run: |
+          CONFTEST_VERSION="0.58.0"
+          curl -fsSL "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" -o /tmp/conftest.tar.gz
+          tar -xzf /tmp/conftest.tar.gz -C /tmp conftest
+          sudo mv /tmp/conftest /usr/local/bin/conftest
+          conftest --version
+
+      - name: Run OPA Rego unit tests
+        run: opa test policies/opa -v
+
+      - name: Verify Conftest blocks non-compliant fixture (expect exactly 6 violations)
+        run: |
+          set +e
+          conftest test examples/non-compliant-pr/plan-fixture.json -p policies/opa --output table
+          STATUS=$?
+          conftest test examples/non-compliant-pr/plan-fixture.json -p policies/opa --output json > /tmp/conftest-fixture.json
+          set -e
+
+          if [ "$STATUS" -eq 0 ]; then
+            echo "::error::Non-compliant plan fixture unexpectedly passed Conftest!"
+            exit 1
+          fi
+
+          VIOLATIONS=$(jq '[.[].failures | length] | add // 0' /tmp/conftest-fixture.json)
+          echo "Detected violations in non-compliant fixture: ${VIOLATIONS}"
+          if [ "$VIOLATIONS" -ne 6 ]; then
+            echo "::error::Expected exactly 6 violations in non-compliant fixture, got ${VIOLATIONS}"
+            exit 1
+          fi
+
+  terraform-validate-and-test:
+    name: Layer 1 - Terraform Format, Validate & Mock Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.12.2"
+          terraform_wrapper: false
+
+      - name: Check Terraform formatting
+        working-directory: infra
+        run: terraform fmt -check -recursive
+
+      - name: Validate and run terraform test suites (root + modules)
+        run: |
+          for dir in \
+            infra/environments/eu-prod \
+            infra/modules/data-foundation \
+            infra/modules/foundry-core \
+            infra/modules/security-governance; do
+            echo "=== Testing ${dir} ==="
+            (
+              cd "${dir}"
+              terraform init -backend=false
+              terraform validate
+              terraform test
+            )
+          done
+
+  trivy-iac-scan:
+    name: Layer 2b - Trivy IaC Misconfiguration Report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Advisory report (exit-code 0) so documented ADR-002 bootstrap trade-offs
+      # (e.g. initial APIM public access before PE creation) stay visible without breaking CI.
+      - name: Run Trivy config scan on infra/
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "config"
+          scan-ref: "infra"
+          format: "table"
+          severity: "HIGH,CRITICAL"
+          exit-code: "0"

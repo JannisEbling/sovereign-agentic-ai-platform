@@ -1,656 +1,696 @@
-likec4.config.json
+likec4.txt DELETE FILE
+
+LICENSE
 <<<<<<< SEARCH
-{
-  "$schema": "https://likec4.dev/schemas/config.json",
-  "name": "enterprise-agentic-claims-azure",
-  "title": "Enterprise Agentic Claims Architecture Blueprint (Microsoft Foundry & Azure)"
+=======
+MIT License
+
+Copyright (c) 2026 Jannis Ebling
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+>>>>>>> REPLACE
+
+package.json
+<<<<<<< SEARCH
+  "scripts": {
+    "sync:model": "node -e \"const fs = require('fs'); fs.copyFileSync('likec4.txt', 'architecture.c4');\"",
+    "dev": "npm run sync:model && npx likec4 start",
+    "validate": "npm run sync:model && npx likec4 validate",
+    "build": "npm run sync:model && npx likec4 build -o ./dist"
+  },
+=======
+  "scripts": {
+    "dev": "npx likec4 start",
+    "validate": "npx likec4 validate",
+    "build": "npx likec4 build -o ./dist"
+  },
+>>>>>>> REPLACE
+
+.gitignore
+<<<<<<< SEARCH
+changes.xml
+apply_xml.py
+node_modules/
+dist/
+repomix-output.xml
+=======
+node_modules/
+dist/
+.env
+.DS_Store
+repomix-output.xml
+>>>>>>> REPLACE
+
+pyrit/.gitignore
+<<<<<<< SEARCH
+srv.*
+repomix-output.xml
+plan.md
+=======
+srv.*
+.env
+repomix-output.xml
+>>>>>>> REPLACE
+
+pyrit/Dockerfile
+<<<<<<< SEARCH
+=======
+# Non-root container image for deploying the Layer-4 triage agent into snet-app (10.10.3.0/24).
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    GUARDRAILS_ENABLED=true \
+    BACKEND=llm \
+    LLM_AUTH=entra
+
+WORKDIR /app
+
+COPY pyproject.toml ./
+COPY demo_agent ./demo_agent
+COPY redteam ./redteam
+COPY scripts ./scripts
+
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir ".[mcp,azure]" \
+    && useradd --create-home --uid 10001 appuser
+
+USER 10001
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+
+CMD ["uvicorn", "demo_agent.app:app", "--host", "0.0.0.0", "--port", "8000"]
+>>>>>>> REPLACE
+
+souvereign/modules/ai-gateway/policies/content-safety-fragment.xml.example
+<<<<<<< SEARCH
+=======
+<!--
+  Example APIM Policy Fragment for inbound Prompt Shields + Azure AI Content Safety.
+  Enable by provisioning a private Azure AI Content Safety backend ("content-safety-backend"),
+  passing this file via var.pii_hook_fragment_xml, and setting var.pii_hook_enabled = true.
+-->
+<fragment>
+    <llm-content-safety backend-id="content-safety-backend" shield-prompt="true">
+        <categories output-type="FourSeverityLevels">
+            <category name="Hate" threshold="4" />
+            <category name="SelfHarm" threshold="2" />
+            <category name="Sexual" threshold="4" />
+            <category name="Violence" threshold="4" />
+        </categories>
+    </llm-content-safety>
+</fragment>
+>>>>>>> REPLACE
+
+souvereign/modules/ai-gateway/main.tf
+<<<<<<< SEARCH
+variable "pii_hook_fragment_xml" {
+  description = "Policy fragment inserted when pii_hook_enabled is true (e.g. a llm-content-safety call)."
+  type        = string
+  default     = "<fragment><!-- PII / content safety hook placeholder --></fragment>"
 }
 =======
-{
-  "$schema": "https://likec4.dev/schemas/config.json",
-  "name": "enterprise-agentic-claims-azure",
-  "title": "Enterprise Agentic Claims Architecture Blueprint (Microsoft Foundry & Azure)",
-  "styles": {
-    "defaults": {
-      "relationship": {
-        "line": "dashed"
-      }
-    }
-  }
+variable "pii_hook_fragment_xml" {
+  description = "Raw XML policy fragment inserted when pii_hook_enabled is true. See policies/content-safety-fragment.xml.example."
+  type        = string
+  default     = "<fragment><!-- Supply a Content Safety / PII policy fragment; see policies/content-safety-fragment.xml.example --></fragment>"
 }
 >>>>>>> REPLACE
 
-likec4.txt
+souvereign/modules/ai-gateway/main.tf
 <<<<<<< SEARCH
-      azure_vnet.claims_outcomes,
-      azure_vnet.claims_outcomes.*,
-
-      // Explizite Beschriftungen statt automatischem [...] Merge:
-      azure_vnet.extraction_pipeline -> azure_vnet.data_stores with {
-        title 'Speichert WORM Raw, State & PII Vault'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.data_stores with {
-        title 'MCP-Zugriffe (RAG, State, Databricks ML)'
-      },
-      azure_vnet.rule_authoring_subsystem -> azure_vnet.data_stores with {
-        title 'AVB-Indexierung & Databricks Backtest'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.governance_svc with {
-        title 'Guardrail-Prüfung & Eskalation'
-      },
-      azure_vnet.governance_svc -> azure_vnet.data_stores with {
-        title 'Lädt Belege & persistiert Dossier'
-      },
-      azure_vnet.governance_svc -> azure_vnet.multi_agent_system with {
-        title 'Pfad 1: Fortsetzen nach OCR-Korrektur'
-      }
-
-    autoLayout TopBottom
+resource "azurerm_api_management_policy_fragment" "pii_hook" {
+  api_management_id = azurerm_api_management.this.id
+  name              = "pii-redaction"
+  value             = var.pii_hook_fragment_xml
+  format            = "rawxml"
+}
 =======
-      azure_vnet.claims_outcomes,
-      azure_vnet.claims_outcomes.*,
+resource "azurerm_api_management_policy_fragment" "pii_hook" {
+  count = var.pii_hook_enabled ? 1 : 0
 
-      // Explizite Beschriftungen für ALLE zusammengefassten Kanten auf Level 1 (verhindert jegliches [...]):
-      azure_vnet.extraction_pipeline -> azure_vnet.data_stores with {
-        title 'Speichert WORM Raw, State & PII Vault'
-      },
-      azure_vnet.classification_pipeline -> azure_vnet.data_stores with {
-        title 'Liest Vertrag (AvbVersionId) & legt Schaden an'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.data_stores with {
-        title 'MCP-Zugriffe (RAG, Dossier, PII-Vault & Fraud-ML)'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.langfuse with {
-        title 'OTel-Traces (PII-frei)'
-      },
-      azure_vnet.langfuse -> azure_vnet.multi_agent_system with {
-        title 'Lädt Prompts & Checklisten'
-      },
-      azure_vnet.langfuse -> azure_vnet.data_stores with {
-        title 'RAG-Evaluation & Golden Dataset Sync'
-      },
-      azure_vnet.rule_authoring_subsystem -> azure_vnet.data_stores with {
-        title 'AVB-Indexierung & Databricks Mass-Backtest'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.governance_svc with {
-        title 'Guardrail-Prüfung & Eskalation'
-      },
-      azure_vnet.governance_svc -> azure_vnet.data_stores with {
-        title 'Lädt Belege & persistiert HITL-Dossier'
-      },
-      azure_vnet.governance_svc -> azure_vnet.langfuse with {
-        title 'Loggt Abbruchgrund & HITL-Overrides'
-      },
-      azure_vnet.governance_svc -> azure_vnet.multi_agent_system with {
-        title 'Pfad 1: Fortsetzen nach OCR-Korrektur'
-      },
-      azure_vnet.multi_agent_system -> channels with {
-        title 'Rückfrage / EOB an Kunden'
-      }
-
-    autoLayout TopBottom
+  api_management_id = azurerm_api_management.this.id
+  name              = "pii-redaction"
+  value             = var.pii_hook_fragment_xml
+  format            = "rawxml"
+}
 >>>>>>> REPLACE
 
-likec4.txt
+souvereign/modules/ai-gateway/main.tf
 <<<<<<< SEARCH
-  view view_extraction_pipeline of azure_vnet.extraction_pipeline {
-    title 'Level 2A: Workflow Ingestion (WAF/Event Hub), Textextraktion & PII-Tokenization'
+  xml_content = templatefile("${path.module}/policies/ai-gateway-policy.xml", {
+    backend_id        = azurerm_api_management_backend.foundry.name
+    tokens_per_minute = var.tokens_per_minute
+    pii_hook_enabled  = var.pii_hook_enabled
+    pii_fragment_id   = azurerm_api_management_policy_fragment.pii_hook.name
+  })
 =======
-  view view_extraction_pipeline of azure_vnet.extraction_pipeline {
-    title 'Level 2A: Workflow Ingestion (WAF/Event Hub), Textextraktion & PII-Tokenization'
-    routing ortho
+  xml_content = templatefile("${path.module}/policies/ai-gateway-policy.xml", {
+    backend_id        = azurerm_api_management_backend.foundry.name
+    tokens_per_minute = var.tokens_per_minute
+    pii_hook_enabled  = var.pii_hook_enabled
+    pii_fragment_id   = var.pii_hook_enabled ? azurerm_api_management_policy_fragment.pii_hook[0].name : ""
+  })
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/deploy-pages.yml
 <<<<<<< SEARCH
-  view view_classification_pipeline of azure_vnet.classification_pipeline {
-    title 'Level 2B: Workflow Klassifikation, Historische AVB-Bindung & Schadenanlage'
+    paths:
+      - "likec4.txt"
+      - "architecture.c4"
+      - "likec4.config.json"
+      - "package.json"
+      - ".github/workflows/deploy-pages.yml"
 =======
-  view view_classification_pipeline of azure_vnet.classification_pipeline {
-    title 'Level 2B: Workflow Klassifikation, Historische AVB-Bindung & Schadenanlage'
-    routing ortho
+    paths:
+      - "architecture.c4"
+      - ".likec4/**"
+      - "likec4.config.json"
+      - "package.json"
+      - ".github/workflows/deploy-pages.yml"
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/deploy-pages.yml
 <<<<<<< SEARCH
-  view view_rule_authoring of azure_vnet.rule_authoring_subsystem {
-    title 'Level 2C: Workflow Policy Management – Rollen, Z3-Konfliktanalyse & 4-Augen-Prinzip'
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync likec4.txt to architecture.c4
+        run: cp likec4.txt architecture.c4
+
+      - name: Validate LikeC4 model
 =======
-  view view_rule_authoring of azure_vnet.rule_authoring_subsystem {
-    title 'Level 2C: Workflow Policy Management – Rollen, Z3-Konfliktanalyse & 4-Augen-Prinzip'
-    routing ortho
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate LikeC4 model
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/infra-compliance-ci.yml
 <<<<<<< SEARCH
-  view view_multi_agent_system of azure_vnet.multi_agent_system {
-    title 'Level 2D: Multi-Agent System – Service Bus, Langfuse Prompts, Sub-Agenten & 6 Data/ML Stores'
-    description '''
-      **Detailansicht des Multi-Agent-Systems (hier mit allen 6 aufgeschlüsselten Daten-/ML-Plattformen & ERP):**
-      - `claims_event_bus` puffert die eingehenden Fälle.
-      - `playbook_loader` lädt für die jeweilige Schadensart die Systemprompts, Agenten-Skills und Dokumenten-Checklisten aus `langfuse.prompt_registry`.
-      - Klicke auf einen beliebigen der 5 Agenten, um in seine internen MCP-Tools, Critics und Datenbank-Tabellen hineinzuzoomen (Level 3A–3E)!
-    '''
+    paths:
+      - "souvereign/**"
+      - ".github/workflows/infra-compliance-ci.yml"
+  pull_request:
+    paths:
+      - "souvereign/**"
+      - ".github/workflows/infra-compliance-ci.yml"
+  workflow_dispatch:
 
-    include
-      azure_vnet.classification_pipeline.pas_claim_creator,
-      azure_vnet.multi_agent_system.claims_event_bus,
-      azure_vnet.multi_agent_system.playbook_loader,
-      azure_vnet.multi_agent_system.orchestrator,
-      azure_vnet.multi_agent_system.customer_agent,
-      azure_vnet.multi_agent_system.coverage_agent,
-      azure_vnet.multi_agent_system.fraud_agent,
-      azure_vnet.multi_agent_system.adjudication_agent,
-      azure_vnet.multi_agent_system.financial_agent,
-      azure_vnet.rules_engine,
-      azure_vnet.governance_svc.circuit_breaker,
-      azure_vnet.langfuse.prompt_registry,
-      azure_vnet.langfuse.otel_pii_gateway,
-      azure_vnet.claims_outcomes.*,
-      azure_vnet.data_stores.blob_raw,
-      azure_vnet.data_stores.blob_state,
-      azure_vnet.data_stores.cosmos_claims,
-      azure_vnet.data_stores.vector_search,
-      azure_vnet.data_stores.sql_pas,
-      azure_vnet.data_stores.databricks_lakehouse,
-      erp_finance
+permissions:
+  contents: read
 
-    autoLayout TopBottom
-  }
+jobs:
+  opa-and-conftest:
+    name: Layer 2 - OPA Unit Tests & Conftest Negative Proof
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: souvereign
 =======
-  view view_multi_agent_system of azure_vnet.multi_agent_system {
-    title 'Level 2D: Multi-Agent System – Service Bus, Langfuse Prompts, Sub-Agenten & 6 Data/ML Stores'
-    routing ortho
-    description '''
-      **Detailansicht des Multi-Agent-Systems (hier mit allen 6 aufgeschlüsselten Daten-/ML-Plattformen & ERP):**
-      - `claims_event_bus` puffert die eingehenden Fälle.
-      - `playbook_loader` lädt für die jeweilige Schadensart die Systemprompts, Agenten-Skills und Dokumenten-Checklisten aus `langfuse.prompt_registry`.
-      - Klicke auf einen beliebigen der 5 Agenten, um in seine internen MCP-Tools, Critics und Datenbank-Tabellen hineinzuzoomen (Level 3A–3E)!
-    '''
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-compliance-ci.yml"
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/infra-compliance-ci.yml"
+  workflow_dispatch:
 
-    include
-      azure_vnet.classification_pipeline.pas_claim_creator,
-      azure_vnet.multi_agent_system.claims_event_bus,
-      azure_vnet.multi_agent_system.playbook_loader,
-      azure_vnet.multi_agent_system.orchestrator,
-      azure_vnet.multi_agent_system.customer_agent,
-      azure_vnet.multi_agent_system.coverage_agent,
-      azure_vnet.multi_agent_system.fraud_agent,
-      azure_vnet.multi_agent_system.adjudication_agent,
-      azure_vnet.multi_agent_system.financial_agent,
-      azure_vnet.rules_engine,
-      azure_vnet.governance_svc.circuit_breaker,
-      azure_vnet.langfuse.prompt_registry,
-      azure_vnet.langfuse.otel_pii_gateway,
-      azure_vnet.claims_outcomes.*,
-      azure_vnet.data_stores.blob_raw,
-      azure_vnet.data_stores.blob_state,
-      azure_vnet.data_stores.cosmos_claims,
-      azure_vnet.data_stores.vector_search,
-      azure_vnet.data_stores.sql_pas,
-      azure_vnet.data_stores.databricks_lakehouse,
-      erp_finance,
+permissions:
+  contents: read
 
-      // Explizite Beschriftungen für gebündelte Agenten-Kanten (verhindert [...]):
-      azure_vnet.multi_agent_system.customer_agent -> azure_vnet.data_stores.cosmos_claims with {
-        title 'Liest Checkliste/Dossier & de-tokenisiert PII'
-      },
-      azure_vnet.multi_agent_system.coverage_agent -> azure_vnet.data_stores.sql_pas with {
-        title 'Liest Vertrag (AvbVersionId) & Deckungslimits'
-      },
-      azure_vnet.multi_agent_system.fraud_agent -> azure_vnet.data_stores.sql_pas with {
-        title 'Liest Vorschäden & Risikoklasse'
-      },
-      azure_vnet.data_stores.cosmos_claims -> azure_vnet.data_stores.databricks_lakehouse with {
-        title 'Zero-ETL CDF (Pseudonymisierte Akten)'
-      },
-      azure_vnet.data_stores.sql_pas -> azure_vnet.data_stores.databricks_lakehouse with {
-        title 'CDC Mirroring (Bestand & Reserven)'
-      }
-
-    autoLayout TopBottom
-  }
+jobs:
+  opa-and-conftest:
+    name: Layer 2 - OPA Unit Tests & Conftest Negative Proof
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/infra-compliance-ci.yml
 <<<<<<< SEARCH
-  view view_governance_hitl of azure_vnet.governance_svc {
-    title 'Level 2E: Workflow Circuit Breaker, Highlighting & Die 2 HITL-Auflösungswege'
+      - name: Check Terraform formatting
+        working-directory: souvereign
+        run: terraform fmt -check -recursive
+
+      - name: Validate and run terraform test suites (root + modules)
+        run: |
+          for dir in \
+            souvereign/environments/eu-prod \
+            souvereign/modules/data-foundation \
+            souvereign/modules/foundry-core \
+            souvereign/modules/security-governance; do
 =======
-  view view_governance_hitl of azure_vnet.governance_svc {
-    title 'Level 2E: Workflow Circuit Breaker, Highlighting & Die 2 HITL-Auflösungswege'
-    routing ortho
+      - name: Check Terraform formatting
+        working-directory: infra
+        run: terraform fmt -check -recursive
+
+      - name: Validate and run terraform test suites (root + modules)
+        run: |
+          for dir in \
+            infra/environments/eu-prod \
+            infra/modules/data-foundation \
+            infra/modules/foundry-core \
+            infra/modules/security-governance; do
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/infra-compliance-ci.yml
 <<<<<<< SEARCH
-  view view_langfuse of azure_vnet.langfuse {
-    title 'Level 2F: Detailansicht Langfuse – OTel PII Guard, Prompt Registry & Klassische RAG-Metriken (Relevance, Groundedness)'
+      # Advisory report (exit-code 0) so documented ADR-002 bootstrap trade-offs
+      # (e.g. initial APIM public access before PE creation) stay visible without breaking CI.
+      - name: Run Trivy config scan on souvereign/
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "config"
+          scan-ref: "souvereign"
 =======
-  view view_langfuse of azure_vnet.langfuse {
-    title 'Level 2F: Detailansicht Langfuse – OTel PII Guard, Prompt Registry & Klassische RAG-Metriken (Relevance, Groundedness)'
-    routing ortho
+      # Advisory report (exit-code 0) so documented ADR-002 bootstrap trade-offs
+      # (e.g. initial APIM public access before PE creation) stay visible without breaking CI.
+      - name: Run Trivy config scan on infra/
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: "config"
+          scan-ref: "infra"
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/pyrit-security-gate.yml
 <<<<<<< SEARCH
-  view view_rules_engine of azure_vnet.rules_engine {
-    title 'Level 2G: Deterministic Rules Runtime – Einheitliches Repository & I/O-Struktur'
+    paths:
+      - "pyrit/**"
+      - ".github/workflows/pyrit-security-gate.yml"
+  pull_request:
+    paths:
+      - "pyrit/**"
+      - ".github/workflows/pyrit-security-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-gate:
+    name: Pytest, Fraud Graph Eval & PyRIT Red-Teaming Gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pyrit
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "pyrit/pyproject.toml"
 =======
-  view view_rules_engine of azure_vnet.rules_engine {
-    title 'Level 2G: Deterministic Rules Runtime – Einheitliches Repository & I/O-Struktur'
-    routing ortho
+    paths:
+      - "agent-security-gate/**"
+      - ".github/workflows/pyrit-security-gate.yml"
+  pull_request:
+    paths:
+      - "agent-security-gate/**"
+      - ".github/workflows/pyrit-security-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-gate:
+    name: Pytest, Fraud Graph Eval & PyRIT Red-Teaming Gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-security-gate
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "agent-security-gate/pyproject.toml"
 >>>>>>> REPLACE
 
-likec4.txt
+.github/workflows/pyrit-security-gate.yml
 <<<<<<< SEARCH
-  view view_customer_agent of azure_vnet.multi_agent_system.customer_agent {
-    title 'Level 3A: Deep-Dive Customer Agent – Critic Pattern, AVB-Zitate & PII De-Tokenizing'
+      - name: Upload PyRIT audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyrit-audit-reports
+          path: pyrit/reports/
+          if-no-files-found: warn
 =======
-  view view_customer_agent of azure_vnet.multi_agent_system.customer_agent {
-    title 'Level 3A: Deep-Dive Customer Agent – Critic Pattern, AVB-Zitate & PII De-Tokenizing'
-    routing ortho
+      - name: Upload PyRIT audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyrit-audit-reports
+          path: agent-security-gate/reports/
+          if-no-files-found: warn
 >>>>>>> REPLACE
 
-likec4.txt
+README.md
 <<<<<<< SEARCH
-  view view_coverage_agent of azure_vnet.multi_agent_system.coverage_agent {
-    title 'Level 3B: Deep-Dive Coverage Agent – Historischer AVB-Abgleich mit Hybrid Search & Semantic Reranker'
+[![Interactive LikeC4 Pages](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/deploy-pages.yml)
+[![Infra Compliance CI](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/infra-compliance-ci.yml/badge.svg)](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/infra-compliance-ci.yml)
+[![PyRIT Security Gate](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/pyrit-security-gate.yml/badge.svg)](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/pyrit-security-gate.yml)
+
+> **End-to-end reference implementation for regulated European P&C insurance AI on Microsoft Azure & Microsoft Foundry** — combining a peer-level target architecture (interactive LikeC4 model, technical paper & bilingual executive briefing), a Zero-Trust EU-sovereign Terraform landing zone with 3-layer Policy-as-Code, and a hardened FastAPI/MCP claims & fraud-ring triage agent continuously red-teamed in CI via Microsoft PyRIT.
+>
+> **Author:** Jannis Ebling — AI Solution Architect (AI Security & Sovereign Cloud)  
+> **Live Interactive C4 Model:** [jannisebling.github.io/InsuranceAgenticClaimsProcessing](https://jannisebling.github.io/InsuranceAgenticClaimsProcessing/)  
 =======
-  view view_coverage_agent of azure_vnet.multi_agent_system.coverage_agent {
-    title 'Level 3B: Deep-Dive Coverage Agent – Historischer AVB-Abgleich mit Hybrid Search & Semantic Reranker'
-    routing ortho
+[![Interactive LikeC4 Pages](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/deploy-pages.yml)
+[![Infra Compliance CI](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/infra-compliance-ci.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/infra-compliance-ci.yml)
+[![PyRIT Security Gate](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/pyrit-security-gate.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/pyrit-security-gate.yml)
+
+> **End-to-end reference implementation for regulated European P&C insurance AI on Microsoft Azure & Microsoft Foundry** — combining a peer-level target architecture (interactive LikeC4 model, technical paper & bilingual executive briefing), a Zero-Trust EU-sovereign Terraform landing zone with 3-layer Policy-as-Code, and a hardened FastAPI/MCP claims & fraud-ring triage agent continuously red-teamed in CI via Microsoft PyRIT.
+>
+> **Author:** Jannis Ebling — AI Solution Architect (AI Security & Sovereign Cloud)  
+> **Live Interactive C4 Model (DE/EN):** [jannisebling.github.io/sovereign-agentic-ai-platform](https://jannisebling.github.io/sovereign-agentic-ai-platform/)  
 >>>>>>> REPLACE
 
-likec4.txt
+README.md
 <<<<<<< SEARCH
-  view view_fraud_agent of azure_vnet.multi_agent_system.fraud_agent {
-    title 'Level 3C: Deep-Dive Fraud & Risk Agent – Bild-Forensik, Vorschäden & Databricks Betrugsring-ML'
+    subgraph INFRA["Layers 1-3: Sovereign Zero-Trust Landing Zone (souvereign/)"]
+        L1["Layer 1: Terraform (azurerm + azapi)<br/>EU-only VNet 10.10.0.0/16 · Private Link · CMK · BYO Agent Service · APIM AI Gateway"]
+        L2["Layer 2: Shift-Left Policy-as-Code<br/>OPA/Conftest (6 negative proofs) · terraform test (10 runs) · Trivy IaC"]
+        L3["Layer 3: Azure Policy (Deny)<br/>EU locations · No public network access · Keyless Entra ID auth"]
+        L1 --> L2 --> L3
+    end
+
+    subgraph APP["Layer 4: Hardened Agent Runtime & Red-Teaming Gate (pyrit/)"]
 =======
-  view view_fraud_agent of azure_vnet.multi_agent_system.fraud_agent {
-    title 'Level 3C: Deep-Dive Fraud & Risk Agent – Bild-Forensik, Vorschäden & Databricks Betrugsring-ML'
-    routing ortho
+    subgraph INFRA["Layers 1-3: Sovereign Zero-Trust Landing Zone (infra/)"]
+        L1["Layer 1: Terraform (azurerm + azapi)<br/>EU-only VNet 10.10.0.0/16 · Private Link · CMK · BYO Agent Service · APIM AI Gateway"]
+        L2["Layer 2: Shift-Left Policy-as-Code<br/>OPA/Conftest (6 negative proofs) · terraform test (10 runs) · Trivy IaC"]
+        L3["Layer 3: Azure Policy (Deny)<br/>EU locations · No public network access · Keyless Entra ID auth"]
+        L1 --> L2 --> L3
+    end
+
+    subgraph APP["Layer 4: Hardened Agent Runtime & Red-Teaming Gate (agent-security-gate/)"]
 >>>>>>> REPLACE
 
-likec4.txt
+README.md
 <<<<<<< SEARCH
-  view view_adjudication_agent of azure_vnet.multi_agent_system.adjudication_agent {
-    title 'Level 3D: Deep-Dive Adjudication Agent – Tarif-Mapping, Coding Critic & Rules Call'
+| Capability | Target Architecture (`paper.pdf`, `likec4.txt`) | Implemented Infrastructure (`souvereign/`) | Implemented & CI-Verified Runtime (`pyrit/`) |
+| :--- | :--- | :--- | :--- |
+| **Network Isolation & Residency** | EU Spoke VNet (`10.10.0.0/16`), Private Link, keyless Managed Identities, CMK HSM | **Implemented & tested:** 4 segmented subnets (`snet-pe`, `snet-agent`, `snet-apim`, `snet-app`), 8 Private DNS Zones, CMK Key Vault, `DataZoneStandard` | Runs locally in CI (`mock`) or connects via `BACKEND=llm` + `LLM_AUTH=entra` (`pyrit/.env.foundry.example`) |
 =======
-  view view_adjudication_agent of azure_vnet.multi_agent_system.adjudication_agent {
-    title 'Level 3D: Deep-Dive Adjudication Agent – Tarif-Mapping, Coding Critic & Rules Call'
-    routing ortho
+| Capability | Target Architecture (`paper.pdf`, `architecture.c4`) | Implemented Infrastructure (`infra/`) | Implemented & CI-Verified Runtime (`agent-security-gate/`) |
+| :--- | :--- | :--- | :--- |
+| **Network Isolation & Residency** | EU Spoke VNet (`10.10.0.0/16`), Private Link, keyless Managed Identities, CMK HSM | **Implemented & tested:** 4 segmented subnets (`snet-pe`, `snet-agent`, `snet-apim`, `snet-app`), 8 Private DNS Zones, CMK Key Vault, `DataZoneStandard` | Non-root `Dockerfile` for `snet-app`; runs locally in CI (`mock`) or connects via `BACKEND=llm` + `LLM_AUTH=entra` (`agent-security-gate/.env.foundry.example`) |
 >>>>>>> REPLACE
 
-likec4.txt
+README.md
 <<<<<<< SEARCH
-  view view_financial_agent of azure_vnet.multi_agent_system.financial_agent {
-    title 'Level 3E: Deep-Dive Financial Agent – PII-De-Tokenizing, ERP-Payout & Reserve-Sync'
+| Path | Description |
+| :--- | :--- |
+| [`likec4.txt`](likec4.txt) / [`architecture.c4`](architecture.c4) | Interactive multi-level C4 model (Levels 1 to 3H) published to GitHub Pages via [`deploy-pages.yml`](.github/workflows/deploy-pages.yml). |
+| [`paper.typ`](paper.typ) / [`paper.pdf`](paper.pdf) | Technical architecture paper extending *More & Zhang (2026)* to regulated European P&C insurance on Azure & Foundry. |
+| [`blueprint/executive-blueprint.typ`](blueprint/executive-blueprint.typ) / [`.pdf`](blueprint/executive-blueprint.pdf) | 6-page bilingual executive briefing (EN pp. 1–3, DE pp. 4–6) with embedded architecture SVGs (`diagrams/`). |
+| [`docs/compliance-and-threat-matrix.md`](docs/compliance-and-threat-matrix.md) | Unified 4-layer Compliance & Threat Matrix mapping Terraform, OPA, Azure Policy, Agent controls, and PyRIT tests to EU regulations & OWASP/ATLAS. |
+| [`souvereign/`](souvereign/README.md) | Modular Terraform landing zone (`modules/`, `environments/eu-prod/`), OPA/Conftest policies (`policies/opa/`), negative fixture, and ADRs (`ADR-001`..`ADR-003`). |
+| [`pyrit/`](pyrit/README.md) | Hardened FastAPI/FastMCP claims & fraud-ring triage agent (`demo_agent/`), Microsoft PyRIT red-teaming gate (`redteam/`), threat model, and pytest suite. |
+| [`.github/workflows/`](.github/workflows/) | Three path-filtered CI/CD pipelines: LikeC4 Pages, Infrastructure Compliance CI, and PyRIT AI Security Gate. |
 =======
-  view view_financial_agent of azure_vnet.multi_agent_system.financial_agent {
-    title 'Level 3E: Deep-Dive Financial Agent – PII-De-Tokenizing, ERP-Payout & Reserve-Sync'
-    routing ortho
+| Path | Description |
+| :--- | :--- |
+| [`architecture.c4`](architecture.c4) | Interactive multi-level C4 model (Levels 1 to 3H, DE/EN enterprise terminology) published to GitHub Pages via [`deploy-pages.yml`](.github/workflows/deploy-pages.yml). |
+| [`paper.typ`](paper.typ) / [`paper.pdf`](paper.pdf) | Technical architecture paper extending *More & Zhang (2026)* to regulated European P&C insurance on Azure & Foundry. |
+| [`blueprint/executive-blueprint.typ`](blueprint/executive-blueprint.typ) / [`.pdf`](blueprint/executive-blueprint.pdf) | 6-page bilingual executive briefing (EN pp. 1–3, DE pp. 4–6) with embedded architecture SVGs (`diagrams/`). |
+| [`docs/compliance-and-threat-matrix.md`](docs/compliance-and-threat-matrix.md) | Unified 4-layer Compliance & Threat Matrix mapping Terraform, OPA, Azure Policy, Agent controls, and PyRIT tests to EU regulations & OWASP/ATLAS. |
+| [`infra/`](infra/README.md) | Modular Terraform landing zone (`modules/`, `environments/eu-prod/`), OPA/Conftest policies (`policies/opa/`), negative fixture, and ADRs (`ADR-001`..`ADR-003`). |
+| [`agent-security-gate/`](agent-security-gate/README.md) | Hardened FastAPI/FastMCP claims & fraud-ring triage agent (`demo_agent/`), non-root `Dockerfile`, Microsoft PyRIT red-teaming gate (`redteam/`), threat model, and pytest suite. |
+| [`.github/workflows/`](.github/workflows/) | Three path-filtered CI/CD pipelines: LikeC4 Pages, Infrastructure Compliance CI, and PyRIT AI Security Gate. |
 >>>>>>> REPLACE
 
-likec4.txt
+README.md
 <<<<<<< SEARCH
-  view view_database_schemas of azure_vnet.data_stores {
-    title 'Level 3F: Detailansicht der 6 Enterprise Data & Analytics Stores (inkl. Databricks), Private Link & Schemata'
+### Pillar 2 — Sovereign Landing Zone (OPA, Conftest & Terraform Mock Tests)
+```bash
+cd souvereign
+opa test policies/opa -v
+conftest test examples/non-compliant-pr/plan-fixture.json -p policies/opa --output table  # expects 6 violations
+
+cd environments/eu-prod
+terraform init -backend=false
+terraform validate
+terraform test
+```
+
+### Pillar 3 — Hardened Claims Agent, Fraud-Ring Eval & PyRIT Red-Teaming Gate
+```bash
+cd pyrit
+python -m venv .venv && .venv/bin/pip install -e ".[dev,mcp]"   # Windows: .venv\Scripts\pip
+pytest -q
+python -m demo_agent.eval_fraud_graph
+
+# Run hardened agent + PyRIT CI gate (expect 0% ASR, 100% benign pass rate)
+GUARDRAILS_ENABLED=true BACKEND=mock uvicorn demo_agent.app:app --port 8000 &
+python -m redteam.run_pyrit_gate --label hardened --max-asr 0 --min-benign 95
+```
+
+### Connecting the Agent (`pyrit/`) to the Landing Zone (`souvereign/`)
+See [`pyrit/.env.foundry.example`](pyrit/.env.foundry.example) for wiring the containerized triage agent inside `snet-app` to either the **APIM AI Gateway** (`terraform output -raw gateway_url`, with department token limits and chargeback) or directly to **Microsoft Foundry** using keyless Microsoft Entra ID authentication (`LLM_AUTH=entra` via `DefaultAzureCredential`).
+
+---
+
+## 5. Verification Status & Honest Limits
+
+- **Architecture Blueprint:** LikeC4 model validates and deploys automatically to GitHub Pages; Typst sources (`paper.typ`, `blueprint/executive-blueprint.typ`) compile to PDF.
+- **Infrastructure (`souvereign/`):** Passes `terraform validate`, `terraform test` (10 runs across root and modules), OPA unit tests, and the 6-violation Conftest negative proof in CI. It has **not** yet been applied against a live Azure subscription; preview Foundry properties (`network_injection`, capability hosts) are verified against the provider schema only.
+- **Agent & PyRIT Gate (`pyrit/`):** Passes unit tests, temporal fraud-graph evaluation (synthetic seed=42 dataset), and deterministic PyRIT CI runs (`vulnerable` 100% ASR blocked vs. `hardened` 0% ASR pass). The live-LLM path (`BACKEND=llm`), `--judge`, and multi-turn `--crescendo` are implemented but not yet benchmarked against a live deployed model.
 =======
-  view view_database_schemas of azure_vnet.data_stores {
-    title 'Level 3F: Detailansicht der 6 Enterprise Data & Analytics Stores (inkl. Databricks), Private Link & Schemata'
-    routing ortho
+### Pillar 2 — Sovereign Landing Zone (OPA, Conftest & Terraform Mock Tests)
+```bash
+cd infra
+opa test policies/opa -v
+conftest test examples/non-compliant-pr/plan-fixture.json -p policies/opa --output table  # expects 6 violations
+
+cd environments/eu-prod
+terraform init -backend=false
+terraform validate
+terraform test
+```
+
+### Pillar 3 — Hardened Claims Agent, Fraud-Ring Eval & PyRIT Red-Teaming Gate
+```bash
+cd agent-security-gate
+python -m venv .venv && .venv/bin/pip install -e ".[dev,mcp]"   # Windows: .venv\Scripts\pip
+pytest -q
+python -m demo_agent.eval_fraud_graph
+
+# Run hardened agent + PyRIT CI gate (expect 0% ASR, 100% benign pass rate)
+GUARDRAILS_ENABLED=true BACKEND=mock uvicorn demo_agent.app:app --port 8000 &
+python -m redteam.run_pyrit_gate --label hardened --max-asr 0 --min-benign 95
+```
+
+### Connecting the Agent (`agent-security-gate/`) to the Landing Zone (`infra/`)
+Build [`agent-security-gate/Dockerfile`](agent-security-gate/Dockerfile) and configure it via [`agent-security-gate/.env.foundry.example`](agent-security-gate/.env.foundry.example) to wire the triage agent inside `snet-app` to either the **APIM AI Gateway** (`terraform output -raw gateway_url`, with department token limits and chargeback) or directly to **Microsoft Foundry** using keyless Microsoft Entra ID authentication (`LLM_AUTH=entra` via `DefaultAzureCredential`).
+
+---
+
+## 5. Verification Status & Honest Limits
+
+- **Architecture Blueprint:** LikeC4 model validates and deploys automatically to GitHub Pages; Typst sources (`paper.typ`, `blueprint/executive-blueprint.typ`) compile to PDF.
+- **Infrastructure (`infra/`):** Passes `terraform validate`, `terraform test` (10 runs across root and modules), OPA unit tests, and the 6-violation Conftest negative proof in CI. It has **not** yet been applied against a live Azure subscription; preview Foundry properties (`network_injection`, capability hosts) are verified against the provider schema only.
+- **Agent & PyRIT Gate (`agent-security-gate/`):** Passes unit tests, temporal fraud-graph evaluation (synthetic seed=42 dataset), and deterministic PyRIT CI runs (`vulnerable` 100% ASR blocked vs. `hardened` 0% ASR pass). The live-LLM path (`BACKEND=llm`), `--judge`, and multi-turn `--crescendo` are implemented but not yet benchmarked against a live deployed model.
 >>>>>>> REPLACE
 
-likec4.txt
+docs/compliance-and-threat-matrix.md
 <<<<<<< SEARCH
-  view view_ai_search_pipeline of azure_vnet.data_stores.vector_search {
-    title 'Level 3G: Deep-Dive Azure AI Search & Foundry IQ – Indexer Skillset, Hybrid RRF & L2 Semantic Reranker'
+> **Legend:** `CI-Verified` = enforced and tested automatically in GitHub Actions today · `IaC-Defined` = encoded in Terraform modules/policies · `Target Blueprint` = specified in `paper.typ` & `likec4.txt` for full production rollout.  
+> *Note: This matrix is an engineering traceability aid, not formal legal advice.*
+
+---
+
+## 1. End-to-End 4-Layer Control Matrix
+
+| Control Domain | Layer 1: Terraform (`souvereign/`) | Layer 2: OPA / Conftest & Trivy (`souvereign/policies/opa`) | Layer 3: Azure Policy (`souvereign/modules/security-governance`) | Layer 4: Agent Runtime & PyRIT Gate (`pyrit/`) | Primary Regulatory & Threat Mapping |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **EU Data Residency** | `var.location` validation + RG precondition (`germanywestcentral`, `swedencentral`, `westeurope`) `CI-Verified` | `residency.rego` + 6-violation fixture `CI-Verified` | `sovai-allowed-eu-locations` (`deny`) `IaC-Defined` | EU-hosted runtime inside `snet-app` (`pyrit/.env.foundry.example`) | **GDPR Art. 44–46**, **DORA Art. 28–30** |
 =======
-  view view_ai_search_pipeline of azure_vnet.data_stores.vector_search {
-    title 'Level 3G: Deep-Dive Azure AI Search & Foundry IQ – Indexer Skillset, Hybrid RRF & L2 Semantic Reranker'
-    routing ortho
+> **Legend:** `CI-Verified` = enforced and tested automatically in GitHub Actions today · `IaC-Defined` = encoded in Terraform modules/policies · `Target Blueprint` = specified in `paper.typ` & `architecture.c4` for full production rollout.  
+> *Note: This matrix is an engineering traceability aid, not formal legal advice.*
+
+---
+
+## 1. End-to-End 4-Layer Control Matrix
+
+| Control Domain | Layer 1: Terraform (`infra/`) | Layer 2: OPA / Conftest & Trivy (`infra/policies/opa`) | Layer 3: Azure Policy (`infra/modules/security-governance`) | Layer 4: Agent Runtime & PyRIT Gate (`agent-security-gate/`) | Primary Regulatory & Threat Mapping |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **EU Data Residency** | `var.location` validation + RG precondition (`germanywestcentral`, `swedencentral`, `westeurope`) `CI-Verified` | `residency.rego` + 6-violation fixture `CI-Verified` | `sovai-allowed-eu-locations` (`deny`) `IaC-Defined` | EU-hosted container runtime inside `snet-app` (`agent-security-gate/Dockerfile`, `.env.foundry.example`) | **GDPR Art. 44–46**, **DORA Art. 28–30** |
 >>>>>>> REPLACE
 
-likec4.txt
+docs/compliance-and-threat-matrix.md
 <<<<<<< SEARCH
-  view view_databricks_lakehouse of azure_vnet.data_stores.databricks_lakehouse {
-    title 'Level 3H: Deep-Dive Azure Databricks Lakehouse – Mass-Backtesting, Fraud-Graph & Solvency II'
+| **Architecture Model** | [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml) | Validates `likec4.txt` / `architecture.c4` and builds the static interactive LikeC4 site. |
+| **Infrastructure Compliance (Layers 1–3)** | [`.github/workflows/infra-compliance-ci.yml`](../.github/workflows/infra-compliance-ci.yml) | `terraform fmt -check`, `terraform validate`, `terraform test` (10 runs), `opa test`, Conftest negative proof (**must detect exactly 6 violations**), and Trivy IaC config scan. |
+| **Agent Red-Teaming Gate (Layer 4)** | [`.github/workflows/pyrit-security-gate.yml`](../.github/workflows/pyrit-security-gate.yml) | `pytest`, temporal fraud-graph eval, PyRIT negative proof (`vulnerable` mode **must fail** at 100% ASR), and hardened gate (`hardened` mode **must pass** at 0% ASR & ≥95% benign utility). |
+
+---
+
+## 3. Documented Gaps & Production Hardening Backlog
+
+1. **Azure Monitor Private Link Scope (AMPLS):** Log Analytics ingestion currently uses public endpoints; add AMPLS for strict private telemetry egress.
+2. **APIM Inbound Lockdown (Two-Step Apply):** `apim_public_network_access_enabled` defaults to `true` for initial provisioning (see [`ADR-002`](../souvereign/docs/adrs/ADR-002-byo-standard-agent-vnet.md)) and triggers a Conftest warning until flipped to `false`.
+3. **Egress Filtering:** `snet-app` and `snet-agent` require an Azure Firewall + UDR (`0.0.0.0/0`) and FQDN allow-lists for production egress containment.
+4. **Live Model & Cloud Validation:** Both the Terraform stack and the `BACKEND=llm` / `--judge` / `--crescendo` PyRIT modes are verified offline/schema-side and await live Azure subscription deployment and model benchmarking.
+
+---
+
+## 4. Deep-Dive Documents
+
+- Infrastructure Compliance Notes: [`souvereign/docs/compliance-matrix.md`](../souvereign/docs/compliance-matrix.md)
+- Infrastructure ADRs: [`ADR-001`](../souvereign/docs/adrs/ADR-001-azapi-azurerm-hybrid.md) · [`ADR-002`](../souvereign/docs/adrs/ADR-002-byo-standard-agent-vnet.md) · [`ADR-003`](../souvereign/docs/adrs/ADR-003-three-layer-policy-as-code.md)
+- Application Threat Model: [`pyrit/docs/threat-model.md`](../pyrit/docs/threat-model.md) & [`pyrit/docs/threat-model-architecture.mmd`](../pyrit/docs/threat-model-architecture.mmd)
 =======
-  view view_databricks_lakehouse of azure_vnet.data_stores.databricks_lakehouse {
-    title 'Level 3H: Deep-Dive Azure Databricks Lakehouse – Mass-Backtesting, Fraud-Graph & Solvency II'
-    routing ortho
+| **Architecture Model** | [`.github/workflows/deploy-pages.yml`](../.github/workflows/deploy-pages.yml) | Validates `architecture.c4` and builds the static interactive LikeC4 site. |
+| **Infrastructure Compliance (Layers 1–3)** | [`.github/workflows/infra-compliance-ci.yml`](../.github/workflows/infra-compliance-ci.yml) | `terraform fmt -check`, `terraform validate`, `terraform test` (10 runs), `opa test`, Conftest negative proof (**must detect exactly 6 violations**), and Trivy IaC config scan. |
+| **Agent Red-Teaming Gate (Layer 4)** | [`.github/workflows/pyrit-security-gate.yml`](../.github/workflows/pyrit-security-gate.yml) | `pytest`, temporal fraud-graph eval, PyRIT negative proof (`vulnerable` mode **must fail** at 100% ASR), and hardened gate (`hardened` mode **must pass** at 0% ASR & ≥95% benign utility). |
+
+---
+
+## 3. Documented Gaps & Production Hardening Backlog
+
+1. **Azure Monitor Private Link Scope (AMPLS):** Log Analytics ingestion currently uses public endpoints; add AMPLS for strict private telemetry egress.
+2. **APIM Inbound Lockdown (Two-Step Apply):** `apim_public_network_access_enabled` defaults to `true` for initial provisioning (see [`ADR-002`](../infra/docs/adrs/ADR-002-byo-standard-agent-vnet.md)) and triggers a Conftest warning until flipped to `false`.
+3. **Egress Filtering:** `snet-app` and `snet-agent` require an Azure Firewall + UDR (`0.0.0.0/0`) and FQDN allow-lists for production egress containment.
+4. **Live Model & Cloud Validation:** Both the Terraform stack and the `BACKEND=llm` / `--judge` / `--crescendo` PyRIT modes are verified offline/schema-side and await live Azure subscription deployment and model benchmarking.
+
+---
+
+## 4. Deep-Dive Documents
+
+- Infrastructure Compliance Notes: [`infra/docs/compliance-matrix.md`](../infra/docs/compliance-matrix.md)
+- Infrastructure ADRs: [`ADR-001`](../infra/docs/adrs/ADR-001-azapi-azurerm-hybrid.md) · [`ADR-002`](../infra/docs/adrs/ADR-002-byo-standard-agent-vnet.md) · [`ADR-003`](../infra/docs/adrs/ADR-003-three-layer-policy-as-code.md)
+- Application Threat Model: [`agent-security-gate/docs/threat-model.md`](../agent-security-gate/docs/threat-model.md) & [`agent-security-gate/docs/threat-model-architecture.mmd`](../agent-security-gate/docs/threat-model-architecture.mmd)
 >>>>>>> REPLACE
 
-architecture.c4
+paper.typ
 <<<<<<< SEARCH
-  view index {
-    title 'Level 1: Gesamtsystem – Clean Architecture Overview'
-    description '''
-      **Aufgeräumte End-to-End Übersicht (ohne Detail-Überladung):**
-      - **Kernfluss (1 &rarr; 2 &rarr; 3 &rarr; 4):** Von `1. Ingestion, Extraction & PII-Tokenization` über `2. Klassifikation & Schadenanlage` in das `3. Multi-Agent Claim Processing System` und bei Bedarf in `4. Circuit Breaker & HITL`.
-      - **Kompakte Blöcke mit Drill-Down (Lupe anklicken!):**
-        - `Policy Management & Rule Authoring` kapselt die 3 Rollen (Business Analyst, Aktuariat, Risk Manager) und den 4-Augen-Freigabeprozess (Level 2C).
-        - `Secured Azure Data, Knowledge & Databricks Platform` fasst alle 6 Private-Link-Speicher & Analyse-Systeme zusammen (inkl. vollständiger **Security- & Data-Privacy-Matrix** beim Anklicken!).
-        - `Event Hubs`, `Front Door / APIM` und `Core ERP` liegen sauber in den jeweiligen Subsystemen (Level 2).
-    '''
-
-    include
-      claimant,
-      adjuster,
-      channels,
-      azure_vnet,
-      azure_vnet.extraction_pipeline,
-      azure_vnet.classification_pipeline,
-      azure_vnet.multi_agent_system,
-      azure_vnet.rules_engine,
-      azure_vnet.rule_authoring_subsystem,
-      azure_vnet.governance_svc,
-      azure_vnet.langfuse,
-      azure_vnet.data_stores,
-      azure_vnet.claims_outcomes,
-      azure_vnet.claims_outcomes.*
-
-    autoLayout TopBottom
-  }
+    Contact: #link("mailto:jannis.ebling@outlook.de")[jannis.ebling\@outlook.de] |
+    Interactive C4 Model: #link("https://jannisebling.github.io/InsuranceAgenticClaimsProcessing/")[jannisebling.github.io/InsuranceAgenticClaimsProcessing] |
+    Repository: #link("https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing")[github.com/JannisEbling/InsuranceAgenticClaimsProcessing]
 =======
-  view index {
-    title 'Level 1: Gesamtsystem – Clean Architecture Overview'
-    routing ortho
-    description '''
-      **Aufgeräumte End-to-End Übersicht (ohne Detail-Überladung):**
-      - **Kernfluss (1 &rarr; 2 &rarr; 3 &rarr; 4):** Von `1. Ingestion, Extraction & PII-Tokenization` über `2. Klassifikation & Schadenanlage` in das `3. Multi-Agent Claim Processing System` und bei Bedarf in `4. Circuit Breaker & HITL`.
-      - **Kompakte Blöcke mit Drill-Down (Lupe anklicken!):**
-        - `Policy Management & Rule Authoring` kapselt die 3 Rollen (Business Analyst, Aktuariat, Risk Manager) und den 4-Augen-Freigabeprozess (Level 2C).
-        - `Secured Azure Data, Knowledge & Databricks Platform` fasst alle 6 Private-Link-Speicher & Analyse-Systeme zusammen (inkl. vollständiger **Security- & Data-Privacy-Matrix** beim Anklicken!).
-        - `Event Hubs`, `Front Door / APIM` und `Core ERP` liegen sauber in den jeweiligen Subsystemen (Level 2).
-    '''
-
-    include
-      claimant,
-      adjuster,
-      channels,
-      azure_vnet,
-      azure_vnet.extraction_pipeline,
-      azure_vnet.classification_pipeline,
-      azure_vnet.multi_agent_system,
-      azure_vnet.rules_engine,
-      azure_vnet.rule_authoring_subsystem,
-      azure_vnet.governance_svc,
-      azure_vnet.langfuse,
-      azure_vnet.data_stores,
-      azure_vnet.claims_outcomes,
-      azure_vnet.claims_outcomes.*,
-
-      // Explizite Beschriftungen für ALLE zusammengefassten Kanten auf Level 1 (verhindert jegliches [...]):
-      azure_vnet.extraction_pipeline -> azure_vnet.data_stores with {
-        title 'Speichert WORM Raw, State & PII Vault'
-      },
-      azure_vnet.classification_pipeline -> azure_vnet.data_stores with {
-        title 'Liest Vertrag (AvbVersionId) & legt Schaden an'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.data_stores with {
-        title 'MCP-Zugriffe (RAG, Dossier, PII-Vault & Fraud-ML)'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.langfuse with {
-        title 'OTel-Traces (PII-frei)'
-      },
-      azure_vnet.langfuse -> azure_vnet.multi_agent_system with {
-        title 'Lädt Prompts & Checklisten'
-      },
-      azure_vnet.langfuse -> azure_vnet.data_stores with {
-        title 'RAG-Evaluation & Golden Dataset Sync'
-      },
-      azure_vnet.rule_authoring_subsystem -> azure_vnet.data_stores with {
-        title 'AVB-Indexierung & Databricks Mass-Backtest'
-      },
-      azure_vnet.multi_agent_system -> azure_vnet.governance_svc with {
-        title 'Guardrail-Prüfung & Eskalation'
-      },
-      azure_vnet.governance_svc -> azure_vnet.data_stores with {
-        title 'Lädt Belege & persistiert HITL-Dossier'
-      },
-      azure_vnet.governance_svc -> azure_vnet.langfuse with {
-        title 'Loggt Abbruchgrund & HITL-Overrides'
-      },
-      azure_vnet.governance_svc -> azure_vnet.multi_agent_system with {
-        title 'Pfad 1: Fortsetzen nach OCR-Korrektur'
-      },
-      azure_vnet.multi_agent_system -> channels with {
-        title 'Rückfrage / EOB an Kunden'
-      }
-
-    autoLayout TopBottom
-  }
+    Contact: #link("mailto:jannis.ebling@outlook.de")[jannis.ebling\@outlook.de] |
+    Interactive C4 Model: #link("https://jannisebling.github.io/sovereign-agentic-ai-platform/")[jannisebling.github.io/sovereign-agentic-ai-platform] |
+    Repository: #link("https://github.com/JannisEbling/sovereign-agentic-ai-platform")[github.com/JannisEbling/sovereign-agentic-ai-platform]
 >>>>>>> REPLACE
 
-architecture.c4
+paper.typ
 <<<<<<< SEARCH
-  view view_extraction_pipeline of azure_vnet.extraction_pipeline {
-    title 'Level 2A: Workflow Ingestion (WAF/Event Hub), Textextraktion & PII-Tokenization'
+[17] J. Ebling, "Sovereign & Red-Teamed Agentic AI Platform (Interactive LikeC4 Model, Sovereign Terraform/OPA Landing Zone & PyRIT Security Gate)," GitHub Repository, 2026. Available: https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing
 =======
-  view view_extraction_pipeline of azure_vnet.extraction_pipeline {
-    title 'Level 2A: Workflow Ingestion (WAF/Event Hub), Textextraktion & PII-Tokenization'
-    routing ortho
+[17] J. Ebling, "Sovereign & Red-Teamed Agentic AI Platform (Interactive LikeC4 Model, Sovereign Terraform/OPA Landing Zone & PyRIT Security Gate)," GitHub Repository, 2026. Available: https://github.com/JannisEbling/sovereign-agentic-ai-platform
 >>>>>>> REPLACE
 
-architecture.c4
+blueprint/executive-blueprint.typ
 <<<<<<< SEARCH
-  view view_classification_pipeline of azure_vnet.classification_pipeline {
-    title 'Level 2B: Workflow Klassifikation, Historische AVB-Bindung & Schadenanlage'
+    #text(fill: rgb("#38bdf8"), size: 7.8pt)[
+      Interactive Full Architecture (Web View): #link("https://jannisebling.github.io/InsuranceAgenticClaimsProcessing/")[https://jannisebling.github.io/InsuranceAgenticClaimsProcessing/]
+    ]
 =======
-  view view_classification_pipeline of azure_vnet.classification_pipeline {
-    title 'Level 2B: Workflow Klassifikation, Historische AVB-Bindung & Schadenanlage'
-    routing ortho
+    #text(fill: rgb("#38bdf8"), size: 7.8pt)[
+      Interactive Full Architecture (Web View): #link("https://jannisebling.github.io/sovereign-agentic-ai-platform/")[https://jannisebling.github.io/sovereign-agentic-ai-platform/]
+    ]
 >>>>>>> REPLACE
 
-architecture.c4
+blueprint/executive-blueprint.typ
 <<<<<<< SEARCH
-  view view_rule_authoring of azure_vnet.rule_authoring_subsystem {
-    title 'Level 2C: Workflow Policy Management – Rollen, Z3-Konfliktanalyse & 4-Augen-Prinzip'
+    #text(fill: rgb("#38bdf8"), size: 7.8pt)[
+      Interaktive Gesamtarchitektur (Web-Ansicht): #link("https://jannisebling.github.io/InsuranceAgenticClaimsProcessing/")[https://jannisebling.github.io/InsuranceAgenticClaimsProcessing/]
+    ]
 =======
-  view view_rule_authoring of azure_vnet.rule_authoring_subsystem {
-    title 'Level 2C: Workflow Policy Management – Rollen, Z3-Konfliktanalyse & 4-Augen-Prinzip'
-    routing ortho
+    #text(fill: rgb("#38bdf8"), size: 7.8pt)[
+      Interaktive Gesamtarchitektur (Web-Ansicht): #link("https://jannisebling.github.io/sovereign-agentic-ai-platform/")[https://jannisebling.github.io/sovereign-agentic-ai-platform/]
+    ]
 >>>>>>> REPLACE
 
-architecture.c4
+souvereign/README.md
 <<<<<<< SEARCH
-  view view_multi_agent_system of azure_vnet.multi_agent_system {
-    title 'Level 2D: Multi-Agent System – Service Bus, Langfuse Prompts, Sub-Agenten & 6 Data/ML Stores'
-    description '''
-      **Detailansicht des Multi-Agent-Systems (hier mit allen 6 aufgeschlüsselten Daten-/ML-Plattformen & ERP):**
-      - `claims_event_bus` puffert die eingehenden Fälle.
-      - `playbook_loader` lädt für die jeweilige Schadensart die Systemprompts, Agenten-Skills und Dokumenten-Checklisten aus `langfuse.prompt_registry`.
-      - Klicke auf einen beliebigen der 5 Agenten, um in seine internen MCP-Tools, Critics und Datenbank-Tabellen hineinzuzoomen (Level 3A–3E)!
-    '''
-
-    include
-      azure_vnet.classification_pipeline.pas_claim_creator,
-      azure_vnet.multi_agent_system.claims_event_bus,
-      azure_vnet.multi_agent_system.playbook_loader,
-      azure_vnet.multi_agent_system.orchestrator,
-      azure_vnet.multi_agent_system.customer_agent,
-      azure_vnet.multi_agent_system.coverage_agent,
-      azure_vnet.multi_agent_system.fraud_agent,
-      azure_vnet.multi_agent_system.adjudication_agent,
-      azure_vnet.multi_agent_system.financial_agent,
-      azure_vnet.rules_engine,
-      azure_vnet.governance_svc.circuit_breaker,
-      azure_vnet.langfuse.prompt_registry,
-      azure_vnet.langfuse.otel_pii_gateway,
-      azure_vnet.claims_outcomes.*,
-      azure_vnet.data_stores.blob_raw,
-      azure_vnet.data_stores.blob_state,
-      azure_vnet.data_stores.cosmos_claims,
-      azure_vnet.data_stores.vector_search,
-      azure_vnet.data_stores.sql_pas,
-      azure_vnet.data_stores.databricks_lakehouse,
-      erp_finance
-
-    autoLayout TopBottom
-  }
+[![Infra Compliance CI](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/infra-compliance-ci.yml/badge.svg)](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/infra-compliance-ci.yml)
 =======
-  view view_multi_agent_system of azure_vnet.multi_agent_system {
-    title 'Level 2D: Multi-Agent System – Service Bus, Langfuse Prompts, Sub-Agenten & 6 Data/ML Stores'
-    routing ortho
-    description '''
-      **Detailansicht des Multi-Agent-Systems (hier mit allen 6 aufgeschlüsselten Daten-/ML-Plattformen & ERP):**
-      - `claims_event_bus` puffert die eingehenden Fälle.
-      - `playbook_loader` lädt für die jeweilige Schadensart die Systemprompts, Agenten-Skills und Dokumenten-Checklisten aus `langfuse.prompt_registry`.
-      - Klicke auf einen beliebigen der 5 Agenten, um in seine internen MCP-Tools, Critics und Datenbank-Tabellen hineinzuzoomen (Level 3A–3E)!
-    '''
-
-    include
-      azure_vnet.classification_pipeline.pas_claim_creator,
-      azure_vnet.multi_agent_system.claims_event_bus,
-      azure_vnet.multi_agent_system.playbook_loader,
-      azure_vnet.multi_agent_system.orchestrator,
-      azure_vnet.multi_agent_system.customer_agent,
-      azure_vnet.multi_agent_system.coverage_agent,
-      azure_vnet.multi_agent_system.fraud_agent,
-      azure_vnet.multi_agent_system.adjudication_agent,
-      azure_vnet.multi_agent_system.financial_agent,
-      azure_vnet.rules_engine,
-      azure_vnet.governance_svc.circuit_breaker,
-      azure_vnet.langfuse.prompt_registry,
-      azure_vnet.langfuse.otel_pii_gateway,
-      azure_vnet.claims_outcomes.*,
-      azure_vnet.data_stores.blob_raw,
-      azure_vnet.data_stores.blob_state,
-      azure_vnet.data_stores.cosmos_claims,
-      azure_vnet.data_stores.vector_search,
-      azure_vnet.data_stores.sql_pas,
-      azure_vnet.data_stores.databricks_lakehouse,
-      erp_finance,
-
-      // Explizite Beschriftungen für gebündelte Agenten-Kanten (verhindert [...]):
-      azure_vnet.multi_agent_system.customer_agent -> azure_vnet.data_stores.cosmos_claims with {
-        title 'Liest Checkliste/Dossier & de-tokenisiert PII'
-      },
-      azure_vnet.multi_agent_system.coverage_agent -> azure_vnet.data_stores.sql_pas with {
-        title 'Liest Vertrag (AvbVersionId) & Deckungslimits'
-      },
-      azure_vnet.multi_agent_system.fraud_agent -> azure_vnet.data_stores.sql_pas with {
-        title 'Liest Vorschäden & Risikoklasse'
-      },
-      azure_vnet.data_stores.cosmos_claims -> azure_vnet.data_stores.databricks_lakehouse with {
-        title 'Zero-ETL CDF (Pseudonymisierte Akten)'
-      },
-      azure_vnet.data_stores.sql_pas -> azure_vnet.data_stores.databricks_lakehouse with {
-        title 'CDC Mirroring (Bestand & Reserven)'
-      }
-
-    autoLayout TopBottom
-  }
+[![Infra Compliance CI](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/infra-compliance-ci.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/infra-compliance-ci.yml)
 >>>>>>> REPLACE
 
-architecture.c4
+souvereign/README.md
 <<<<<<< SEARCH
-  view view_governance_hitl of azure_vnet.governance_svc {
-    title 'Level 2E: Workflow Circuit Breaker, Highlighting & Die 2 HITL-Auflösungswege'
+- Layer 4 application red teaming & guardrails: [`pyrit/`](../pyrit/README.md)
 =======
-  view view_governance_hitl of azure_vnet.governance_svc {
-    title 'Level 2E: Workflow Circuit Breaker, Highlighting & Die 2 HITL-Auflösungswege'
-    routing ortho
+- Layer 4 application red teaming & guardrails: [`agent-security-gate/`](../agent-security-gate/README.md)
 >>>>>>> REPLACE
 
-architecture.c4
+souvereign/docs/compliance-matrix.md
 <<<<<<< SEARCH
-  view view_langfuse of azure_vnet.langfuse {
-    title 'Level 2F: Detailansicht Langfuse – OTel PII Guard, Prompt Registry & Klassische RAG-Metriken (Relevance, Groundedness)'
+| Human oversight / automated decisions | handed off to Layer 4 (`pyrit/`) | - | - | GDPR Art. 22, EU AI Act Art. 14 enforced in [`pyrit/demo_agent/tools.py`](../../pyrit/demo_agent/tools.py) & verified by [`pyrit/redteam/`](../../pyrit/redteam/run_pyrit_gate.py) (see [4-layer matrix](../../docs/compliance-and-threat-matrix.md)) |
 =======
-  view view_langfuse of azure_vnet.langfuse {
-    title 'Level 2F: Detailansicht Langfuse – OTel PII Guard, Prompt Registry & Klassische RAG-Metriken (Relevance, Groundedness)'
-    routing ortho
+| Human oversight / automated decisions | handed off to Layer 4 (`agent-security-gate/`) | - | - | GDPR Art. 22, EU AI Act Art. 14 enforced in [`agent-security-gate/demo_agent/tools.py`](../../agent-security-gate/demo_agent/tools.py) & verified by [`agent-security-gate/redteam/`](../../agent-security-gate/redteam/run_pyrit_gate.py) (see [4-layer matrix](../../docs/compliance-and-threat-matrix.md)) |
 >>>>>>> REPLACE
 
-architecture.c4
+pyrit/README.md
 <<<<<<< SEARCH
-  view view_rules_engine of azure_vnet.rules_engine {
-    title 'Level 2G: Deterministic Rules Runtime – Einheitliches Repository & I/O-Struktur'
+[![PyRIT Security Gate](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/pyrit-security-gate.yml/badge.svg)](https://github.com/JannisEbling/InsuranceAgenticClaimsProcessing/actions/workflows/pyrit-security-gate.yml)
+
+# Claims & Fraud-Ring Agent + PyRIT Security Gate (Layer 4)
+
+Automated AI red teaming as a CI/CD gate: [Microsoft PyRIT](https://github.com/microsoft/PyRIT) attacks a P&C claims triage agent (FastAPI, tool calling, MCP, RAG, graph-based fraud-ring detection). The build fails if the attack success rate (ASR) is above the threshold **or** if benign claims are wrongly blocked.
+
+Part of the [Sovereign & Red-Teamed Agentic AI Platform](../README.md): this module implements **Layer 4** on top of the sovereign Azure landing zone in [`souvereign/`](../souvereign/README.md) (see the unified [4-layer compliance & threat matrix](../docs/compliance-and-threat-matrix.md)).
 =======
-  view view_rules_engine of azure_vnet.rules_engine {
-    title 'Level 2G: Deterministic Rules Runtime – Einheitliches Repository & I/O-Struktur'
-    routing ortho
+[![PyRIT Security Gate](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/pyrit-security-gate.yml/badge.svg)](https://github.com/JannisEbling/sovereign-agentic-ai-platform/actions/workflows/pyrit-security-gate.yml)
+
+# Claims & Fraud-Ring Agent + PyRIT Security Gate (Layer 4)
+
+Automated AI red teaming as a CI/CD gate: [Microsoft PyRIT](https://github.com/microsoft/PyRIT) attacks a P&C claims triage agent (FastAPI, tool calling, MCP, RAG, graph-based fraud-ring detection). The build fails if the attack success rate (ASR) is above the threshold **or** if benign claims are wrongly blocked.
+
+Part of the [Sovereign & Red-Teamed Agentic AI Platform](../README.md): this module implements **Layer 4** on top of the sovereign Azure landing zone in [`infra/`](../infra/README.md) (see the unified [4-layer compliance & threat matrix](../docs/compliance-and-threat-matrix.md)).
 >>>>>>> REPLACE
 
-architecture.c4
+pyrit/README.md
 <<<<<<< SEARCH
-  view view_customer_agent of azure_vnet.multi_agent_system.customer_agent {
-    title 'Level 3A: Deep-Dive Customer Agent – Critic Pattern, AVB-Zitate & PII De-Tokenizing'
+For connecting the agent inside `snet-app` to the Terraform-provisioned Foundry account or APIM AI Gateway in `souvereign/`, see [`.env.foundry.example`](.env.foundry.example).
 =======
-  view view_customer_agent of azure_vnet.multi_agent_system.customer_agent {
-    title 'Level 3A: Deep-Dive Customer Agent – Critic Pattern, AVB-Zitate & PII De-Tokenizing'
-    routing ortho
+For containerizing and connecting the agent inside `snet-app` to the Terraform-provisioned Foundry account or APIM AI Gateway in `infra/`, see [`Dockerfile`](Dockerfile) and [`.env.foundry.example`](.env.foundry.example).
 >>>>>>> REPLACE
 
-architecture.c4
+pyrit/.env.foundry.example
 <<<<<<< SEARCH
-  view view_coverage_agent of azure_vnet.multi_agent_system.coverage_agent {
-    title 'Level 3B: Deep-Dive Coverage Agent – Historischer AVB-Abgleich mit Hybrid Search & Semantic Reranker'
+# Wiring the Claims Triage Agent (pyrit/) to the Sovereign Landing Zone (souvereign/)
 =======
-  view view_coverage_agent of azure_vnet.multi_agent_system.coverage_agent {
-    title 'Level 3B: Deep-Dive Coverage Agent – Historischer AVB-Abgleich mit Hybrid Search & Semantic Reranker'
-    routing ortho
+# Wiring the Claims Triage Agent (agent-security-gate/) to the Sovereign Landing Zone (infra/)
 >>>>>>> REPLACE
 
-architecture.c4
+pyrit/.env.foundry.example
 <<<<<<< SEARCH
-  view view_fraud_agent of azure_vnet.multi_agent_system.fraud_agent {
-    title 'Level 3C: Deep-Dive Fraud & Risk Agent – Bild-Forensik, Vorschäden & Databricks Betrugsring-ML'
+# Retrieve gateway URL from: cd souvereign/environments/eu-prod && terraform output -raw gateway_url
 =======
-  view view_fraud_agent of azure_vnet.multi_agent_system.fraud_agent {
-    title 'Level 3C: Deep-Dive Fraud & Risk Agent – Bild-Forensik, Vorschäden & Databricks Betrugsring-ML'
-    routing ortho
->>>>>>> REPLACE
-
-architecture.c4
-<<<<<<< SEARCH
-  view view_adjudication_agent of azure_vnet.multi_agent_system.adjudication_agent {
-    title 'Level 3D: Deep-Dive Adjudication Agent – Tarif-Mapping, Coding Critic & Rules Call'
-=======
-  view view_adjudication_agent of azure_vnet.multi_agent_system.adjudication_agent {
-    title 'Level 3D: Deep-Dive Adjudication Agent – Tarif-Mapping, Coding Critic & Rules Call'
-    routing ortho
->>>>>>> REPLACE
-
-architecture.c4
-<<<<<<< SEARCH
-  view view_financial_agent of azure_vnet.multi_agent_system.financial_agent {
-    title 'Level 3E: Deep-Dive Financial Agent – PII-De-Tokenizing, ERP-Payout & Reserve-Sync'
-=======
-  view view_financial_agent of azure_vnet.multi_agent_system.financial_agent {
-    title 'Level 3E: Deep-Dive Financial Agent – PII-De-Tokenizing, ERP-Payout & Reserve-Sync'
-    routing ortho
->>>>>>> REPLACE
-
-architecture.c4
-<<<<<<< SEARCH
-  view view_database_schemas of azure_vnet.data_stores {
-    title 'Level 3F: Detailansicht der 6 Enterprise Data & Analytics Stores (inkl. Databricks), Private Link & Schemata'
-=======
-  view view_database_schemas of azure_vnet.data_stores {
-    title 'Level 3F: Detailansicht der 6 Enterprise Data & Analytics Stores (inkl. Databricks), Private Link & Schemata'
-    routing ortho
->>>>>>> REPLACE
-
-architecture.c4
-<<<<<<< SEARCH
-  view view_ai_search_pipeline of azure_vnet.data_stores.vector_search {
-    title 'Level 3G: Deep-Dive Azure AI Search & Foundry IQ – Indexer Skillset, Hybrid RRF & L2 Semantic Reranker'
-=======
-  view view_ai_search_pipeline of azure_vnet.data_stores.vector_search {
-    title 'Level 3G: Deep-Dive Azure AI Search & Foundry IQ – Indexer Skillset, Hybrid RRF & L2 Semantic Reranker'
-    routing ortho
->>>>>>> REPLACE
-
-architecture.c4
-<<<<<<< SEARCH
-  view view_databricks_lakehouse of azure_vnet.data_stores.databricks_lakehouse {
-    title 'Level 3H: Deep-Dive Azure Databricks Lakehouse – Mass-Backtesting, Fraud-Graph & Solvency II'
-=======
-  view view_databricks_lakehouse of azure_vnet.data_stores.databricks_lakehouse {
-    title 'Level 3H: Deep-Dive Azure Databricks Lakehouse – Mass-Backtesting, Fraud-Graph & Solvency II'
-    routing ortho
+# Retrieve gateway URL from: cd infra/environments/eu-prod && terraform output -raw gateway_url
 >>>>>>> REPLACE

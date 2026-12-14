@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280" width="100%" height="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="h-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="h-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="h-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="280" rx="6" fill="#ffffff"/>
+
+  <!-- Left Triggers -->
+  <rect x="14" y="18" width="190" height="98" rx="5" fill="#f8fafc" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="14" y="18" width="190" height="19" rx="4" fill="#0369a1"/>
+  <text x="109" y="31" text-anchor="middle" font-size="8.7" font-weight="700" fill="#ffffff">Ingestion Quality Gate</text>
+  <text x="23" y="52" font-size="7.9" font-weight="700" fill="#0f172a">• OCR Confidence &lt; 0.80</text>
+  <text x="23" y="66" font-size="7.8" fill="#334155">• Poor Document Legibility</text>
+  <text x="23" y="80" font-size="7.8" fill="#334155">• Missing Key Invoice Fields</text>
+  <text x="23" y="99" font-size="7.5" font-weight="700" fill="#0369a1">Tag: EXTRACTION_LOW_CONF</text>
+
+  <rect x="14" y="136" width="190" height="126" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+  <rect x="14" y="136" width="190" height="19" rx="4" fill="#334155"/>
+  <text x="109" y="149" text-anchor="middle" font-size="8.7" font-weight="700" fill="#ffffff">Magentic Orchestrator</text>
+  <text x="23" y="170" font-size="7.9" font-weight="700" fill="#0f172a">High-Risk Escalation Triggers:</text>
+  <text x="23" y="185" font-size="7.8" fill="#334155">• Coverage Denial Candidate</text>
+  <text x="23" y="199" font-size="7.8" fill="#334155">• Fraud Score / Image Duplicate</text>
+  <text x="23" y="213" font-size="7.8" fill="#334155">• Bodily Injury (noul Gate)</text>
+  <text x="23" y="227" font-size="7.8" fill="#334155">• Payout Above STP Threshold</text>
+  <text x="23" y="247" font-size="7.5" font-weight="700" fill="#991b1b">Tag: TERMINAL_DECISION</text>
+
+  <!-- Center-Left: Circuit Breaker -->
+  <rect x="234" y="18" width="234" height="244" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+  <rect x="234" y="18" width="234" height="20" rx="5" fill="#991b1b"/>
+  <text x="351" y="32" text-anchor="middle" font-size="8.9" font-weight="700" fill="#ffffff">Deterministic Circuit Breaker</text>
+
+  <rect x="246" y="48" width="210" height="72" rx="4" fill="#ffffff" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="351" y="63" text-anchor="middle" font-size="8.2" font-weight="700" fill="#991b1b">Asymmetric Automation Lock</text>
+  <text x="255" y="79" font-size="7.8" fill="#0f172a">• Auto-Approve (STP): PERMITTED</text>
+  <text x="255" y="93" font-size="7.8" font-weight="700" fill="#991b1b">• Auto-Reject (Denial): BLOCKED</text>
+  <text x="255" y="108" font-size="7.4" fill="#475569">Enforces GDPR Art. 22 &amp; EU AI Act Art. 14</text>
+
+  <rect x="246" y="130" width="210" height="62" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="351" y="145" text-anchor="middle" font-size="8.1" font-weight="700" fill="#0f172a">Code-Based JSON Interceptor</text>
+  <text x="255" y="160" font-size="7.6" fill="#334155">• Validates Agent &amp; Rules Outputs</text>
+  <text x="255" y="174" font-size="7.6" fill="#334155">• Halts Execution Immediately on Trigger</text>
+  <text x="255" y="186" font-size="7.4" fill="#475569">• Zero Prompt Override Possible</text>
+
+  <rect x="246" y="202" width="210" height="48" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="351" y="218" text-anchor="middle" font-size="8" font-weight="700" fill="#0f172a">Immutable Audit Logging</text>
+  <text x="351" y="233" text-anchor="middle" font-size="7.5" fill="#475569">Logs Escalation Reason to Langfuse OTel</text>
+
+  <!-- Center: Dossier Compiler & Adjuster Workbench -->
+  <rect x="498" y="18" width="216" height="244" rx="6" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="498" y="18" width="216" height="20" rx="5" fill="#0369a1"/>
+  <text x="606" y="32" text-anchor="middle" font-size="8.9" font-weight="700" fill="#ffffff">HITL Compiler &amp; Workbench UI</text>
+
+  <rect x="510" y="48" width="192" height="62" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="606" y="63" text-anchor="middle" font-size="8.1" font-weight="700" fill="#0369a1">Source Grounding Highlights</text>
+  <text x="518" y="78" font-size="7.6" fill="#334155">• Maps Bounding Boxes D(page,x1,y1..)</text>
+  <text x="518" y="91" font-size="7.6" fill="#334155">• Click-to-Verify in Original PDF</text>
+  <text x="518" y="103" font-size="7.4" fill="#475569">  (Stored in raw-artifacts WORM)</text>
+
+  <rect x="510" y="118" width="192" height="58" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="606" y="133" text-anchor="middle" font-size="8.1" font-weight="700" fill="#0f172a">Authorized PII Resolution</text>
+  <text x="518" y="148" font-size="7.6" fill="#334155">• De-tokenizes &lt;PII:...&gt; via Vault</text>
+  <text x="518" y="161" font-size="7.6" fill="#334155">• Only Visible to Human Adjuster</text>
+
+  <rect x="510" y="184" width="192" height="66" rx="4" fill="#f1f5f9" stroke="#334155" stroke-width="1.2"/>
+  <text x="606" y="200" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">Specialist Human Decision</text>
+  <text x="518" y="216" font-size="7.6" fill="#334155">• Reviews Brief, Clauses &amp; Fraud Score</text>
+  <text x="518" y="230" font-size="7.6" font-weight="700" fill="#0369a1">• Routes by Escalation Type:</text>
+  <text x="518" y="242" font-size="7.4" fill="#475569">  Path 1 (Resume) vs. Path 2 (Direct)</text>
+
+  <!-- Right Top: Path 1 -->
+  <rect x="748" y="18" width="358" height="110" rx="6" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="748" y="18" width="358" height="20" rx="5" fill="#0284c7"/>
+  <text x="927" y="32" text-anchor="middle" font-size="8.9" font-weight="700" fill="#ffffff">Path 1: Mid-Flight OCR Correction (Resume AI)</text>
+  <text x="760" y="54" font-size="8" font-weight="700" fill="#0369a1">Trigger: EXTRACTION_LOW_CONFIDENCE</text>
+  <text x="760" y="70" font-size="7.9" fill="#334155">• Adjuster verifies or corrects flagged bounding-box fields</text>
+  <text x="760" y="85" font-size="7.9" fill="#334155">• Updated canonical JSON persisted in extracted-state</text>
+  <text x="760" y="102" font-size="8" font-weight="700" fill="#0f172a">→ Resumes Magentic Orchestrator (STP / Customer Loop)</text>
+  <text x="760" y="117" font-size="7.4" fill="#475569">  Logs correction to Langfuse HITL Golden Dataset</text>
+
+  <!-- Right Bottom: Path 2 -->
+  <rect x="748" y="148" width="358" height="114" rx="6" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.6"/>
+  <rect x="748" y="148" width="358" height="20" rx="5" fill="#1e293b"/>
+  <text x="927" y="162" text-anchor="middle" font-size="8.9" font-weight="700" fill="#ffffff">Path 2: Terminal Decision (direct_hitl_executor)</text>
+  <text x="760" y="183" font-size="8" font-weight="700" fill="#991b1b">Trigger: TERMINAL_DECISION (Denial / Fraud / BI / High Sum)</text>
+  <text x="760" y="199" font-size="7.9" font-weight="700" fill="#0f172a">• Strictly Bypasses All AI Agents (Zero LLM Re-Interpretation)</text>
+  <text x="760" y="214" font-size="7.9" fill="#334155">• Deterministic execution: SAP/ERP payout, PAS/Cosmos SETTLED/DENIED</text>
+  <text x="760" y="229" font-size="7.9" fill="#334155">• Dispatches legally binding decision/rejection letter</text>
+  <text x="760" y="246" font-size="7.5" font-weight="700" fill="#0369a1">→ Logs final override to Langfuse Eval &amp; Databricks Golden Set</text>
+
+  <!-- Orthogonal Connectors -->
+  <path d="M 204 67 H 234" fill="none" stroke="#0284c7" stroke-width="1.5" marker-end="url(#h-blue)"/>
+  <path d="M 204 199 H 234" fill="none" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#h-red)"/>
+  <path d="M 468 140 H 498" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#h-slate)"/>
+
+  <!-- Split to Path 1 & Path 2 -->
+  <path d="M 714 140 H 731" fill="none" stroke="#475569" stroke-width="1.6"/>
+  <path d="M 731 73 V 205" fill="none" stroke="#475569" stroke-width="1.5"/>
+  <path d="M 731 73 H 748" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#h-blue)"/>
+  <path d="M 731 205 H 748" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#h-slate)"/>
+</svg>

@@ -75,7 +75,7 @@
     ]
     #v(2pt)
     #text(fill: rgb("#38bdf8"), size: 7.8pt)[
-      Interactive Full Architecture (Web View): #link("https://jannis997.github.io/InsuranceAgenticClaimsProcessing/")[https://jannis997.github.io/InsuranceAgenticClaimsProcessing/]
+      Interactive Full Architecture (Web View): #link("https://jannisebling.github.io/sovereign-agentic-ai-platform/")[https://jannisebling.github.io/sovereign-agentic-ai-platform/]
     ]
   ]
 )
@@ -314,7 +314,7 @@
     ]
     #v(2pt)
     #text(fill: rgb("#38bdf8"), size: 7.8pt)[
-      Interaktive Gesamtarchitektur (Web-Ansicht): #link("https://jannis997.github.io/InsuranceAgenticClaimsProcessing/")[https://jannis997.github.io/InsuranceAgenticClaimsProcessing/]
+      Interaktive Gesamtarchitektur (Web-Ansicht): #link("https://jannisebling.github.io/sovereign-agentic-ai-platform/")[https://jannisebling.github.io/sovereign-agentic-ai-platform/]
     ]
   ]
 )

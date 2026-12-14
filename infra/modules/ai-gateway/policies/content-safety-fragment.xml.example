@@ -1,0 +1,15 @@
+<!--
+  Example APIM Policy Fragment for inbound Prompt Shields + Azure AI Content Safety.
+  Enable by provisioning a private Azure AI Content Safety backend ("content-safety-backend"),
+  passing this file via var.pii_hook_fragment_xml, and setting var.pii_hook_enabled = true.
+-->
+<fragment>
+    <llm-content-safety backend-id="content-safety-backend" shield-prompt="true">
+        <categories output-type="FourSeverityLevels">
+            <category name="Hate" threshold="4" />
+            <category name="SelfHarm" threshold="2" />
+            <category name="Sexual" threshold="4" />
+            <category name="Violence" threshold="4" />
+        </categories>
+    </llm-content-safety>
+</fragment>

@@ -1,0 +1,11 @@
+# Copy to backend.tf and fill in. Authentication via OIDC / Entra ID (no storage keys).
+terraform {
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate"
+    storage_account_name = "sttfstatesovai"
+    container_name       = "tfstate"
+    key                  = "sovereign-ai-landing-zone/eu-prod.tfstate"
+    use_azuread_auth     = true
+    use_oidc             = true
+  }
+}

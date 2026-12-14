@@ -5,6 +5,12 @@ on:
     branches:
       - main
       - master
+    paths:
+      - "architecture.c4"
+      - ".likec4/**"
+      - "likec4.config.json"
+      - "package.json"
+      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -30,9 +36,6 @@ jobs:
 
       - name: Install dependencies
         run: npm install
-
-      - name: Sync likec4.txt to architecture.c4
-        run: cp likec4.txt architecture.c4
 
       - name: Validate LikeC4 model
         run: npx likec4 validate

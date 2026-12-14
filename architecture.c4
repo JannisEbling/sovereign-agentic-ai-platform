@@ -196,7 +196,7 @@ model {
       ### Enterprise Security & Network Perimeter
       | Sicherheits-Aspekt | Umsetzung in Azure |
       | :--- | :--- |
-      | **Netzwerk-Isolation** | Dediziertes Spoke-VNet (`10.42.0.0/16`) mit NSGs & Azure Firewall Egress-Filtering |
+      | **Netzwerk-Isolation** | Dediziertes Spoke-VNet (`10.10.0.0/16`: `snet-pe`, `snet-agent`, `snet-apim`, `snet-app`) mit NSGs & Azure Firewall Egress-Filtering |
       | **Private Endpoints** | Alle 6 Data & Analytics Stores, Event Hubs, AI Foundry & Langfuse sind **ausschließlich** über `Azure Private Link` erreichbar (`publicNetworkAccess: Disabled`) |
       | **Authentifizierung (IAM)** | System-Assigned **Managed Identities** (Entra ID RBAC) für jeden Agenten und Service – keinerlei Passwörter oder API-Keys im Code |
       | **Verschlüsselung** | TLS 1.3 in Transit + Customer-Managed Keys (CMK) in Azure Key Vault at Rest |

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 306" width="100%" height="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="g-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="g-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="306" rx="6" fill="#ffffff"/>
+
+  <!-- TOP LANE: 4-EYES RULE GOVERNANCE -->
+  <rect x="10" y="8" width="1100" height="148" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="22" y="25" font-size="9.2" font-weight="700" fill="#0f172a">A. Bi-Temporal Policy Management, Formal Z3 Verification &amp; 4-Eyes Deployment</text>
+
+  <!-- Step 1 -->
+  <rect x="20" y="34" width="194" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="20" y="34" width="194" height="18" rx="4" fill="#334155"/>
+  <text x="117" y="46" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">1. Dual Business Intake</text>
+  <text x="28" y="66" font-size="7.7" font-weight="700" fill="#0369a1">• Actuary / Legal (Contractual):</text>
+  <text x="28" y="79" font-size="7.5" fill="#334155">  New AVB PDFs (AvbVersionId)</text>
+  <text x="28" y="92" font-size="7.5" fill="#334155">  → Indexed into Azure AI Search</text>
+  <text x="28" y="110" font-size="7.7" font-weight="700" fill="#0f172a">• Business Analyst (Internal):</text>
+  <text x="28" y="123" font-size="7.5" fill="#334155">  Natural-Language Rule Studio</text>
+  <text x="28" y="136" font-size="7.4" fill="#475569">  (Zero coding required)</text>
+
+  <!-- Step 2 -->
+  <rect x="238" y="34" width="194" height="112" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.4"/>
+  <rect x="238" y="34" width="194" height="18" rx="4" fill="#0369a1"/>
+  <text x="335" y="46" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">2. Rule Authoring Agent</text>
+  <text x="246" y="68" font-size="7.7" font-weight="700" fill="#0f172a">NL-to-DSL Transformation:</text>
+  <text x="246" y="83" font-size="7.6" fill="#334155">• Translates AVB &amp; NL rules into</text>
+  <text x="246" y="96" font-size="7.6" fill="#334155">  typed, versioned YAML-DSL</text>
+  <text x="246" y="113" font-size="7.6" fill="#334155">• Generates synthetic unit &amp;</text>
+  <text x="246" y="126" font-size="7.6" fill="#334155">  boundary edge-case tests</text>
+
+  <!-- Step 3 -->
+  <rect x="456" y="34" width="204" height="112" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="456" y="34" width="204" height="18" rx="4" fill="#0369a1"/>
+  <text x="558" y="46" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">3. Z3 Solver &amp; Backtester</text>
+  <text x="464" y="68" font-size="7.7" font-weight="700" fill="#0f172a">• Z3 SMT Conflict Solver:</text>
+  <text x="464" y="81" font-size="7.5" fill="#334155">  Mathematically proves rule logic</text>
+  <text x="464" y="94" font-size="7.5" fill="#334155">  consistency against active rules</text>
+  <text x="464" y="112" font-size="7.7" font-weight="700" fill="#0369a1">• Mass-Backtest Trigger:</text>
+  <text x="464" y="125" font-size="7.5" fill="#334155">  Simulates financial &amp; STP delta</text>
+  <text x="464" y="138" font-size="7.5" fill="#334155">  via Databricks (500k+ claims)</text>
+
+  <!-- Step 4 -->
+  <rect x="684" y="34" width="198" height="112" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="684" y="34" width="198" height="18" rx="4" fill="#1e293b"/>
+  <text x="783" y="46" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">4. 4-Eyes Approval Portal</text>
+  <text x="692" y="68" font-size="7.7" font-weight="700" fill="#0f172a">Risk &amp; Governance Manager:</text>
+  <text x="692" y="83" font-size="7.6" fill="#334155">• Reviews DSL diff &amp; Z3 proof</text>
+  <text x="692" y="98" font-size="7.6" fill="#334155">• Evaluates reserve &amp; STP shift</text>
+  <text x="692" y="113" font-size="7.6" fill="#334155">• Separation of duties enforced</text>
+  <text x="692" y="130" font-size="7.6" font-weight="700" fill="#0369a1">• Mandatory Sign-Off before CI/CD</text>
+
+  <!-- Step 5 -->
+  <rect x="906" y="34" width="194" height="112" rx="5" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="906" y="34" width="194" height="18" rx="4" fill="#1e293b"/>
+  <text x="1003" y="46" text-anchor="middle" font-size="8.4" font-weight="700" fill="#ffffff">5. Versioned Rule Runtime</text>
+  <text x="914" y="68" font-size="7.7" font-weight="700" fill="#0f172a">Unified Rule Repository:</text>
+  <text x="914" y="83" font-size="7.6" fill="#334155">• Stores all historical AVB</text>
+  <text x="914" y="96" font-size="7.6" fill="#334155">  versions + corporate policies</text>
+  <text x="914" y="113" font-size="7.6" font-weight="700" fill="#0369a1">• 100% Deterministic Execution</text>
+  <text x="914" y="128" font-size="7.5" fill="#334155">• Zero AI math on payouts</text>
+
+  <!-- BOTTOM LANE: DECOUPLED ANALYTICAL LAKEHOUSE & CLOSED-LOOP OBSERVABILITY -->
+  <rect x="10" y="168" width="1100" height="130" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.3"/>
+  <text x="22" y="185" font-size="9.2" font-weight="700" fill="#0f172a">B. Zero-ETL Analytical Lakehouse (Azure Databricks) &amp; Closed-Loop Observability (Langfuse)</text>
+
+  <!-- Operational Stores -->
+  <rect x="20" y="194" width="265" height="94" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="20" y="194" width="265" height="18" rx="4" fill="#334155"/>
+  <text x="152" y="206" text-anchor="middle" font-size="8.3" font-weight="700" fill="#ffffff">Operational OLTP Stores (Private Link)</text>
+  <text x="30" y="226" font-size="7.6" fill="#334155">• Cosmos DB: claim_dossiers (Pseudonymized)</text>
+  <text x="30" y="241" font-size="7.6" fill="#334155">• Azure SQL PAS: Policies &amp; AvbVersionId</text>
+  <text x="30" y="258" font-size="7.6" font-weight="700" fill="#0369a1">• Zero-ETL Change Data Feed (CDF / CDC)</text>
+  <text x="30" y="273" font-size="7.4" font-weight="700" fill="#0f172a">• pii_token_vault STRICTLY EXCLUDED</text>
+
+  <!-- Azure Databricks Lakehouse -->
+  <rect x="325" y="194" width="420" height="94" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="325" y="194" width="420" height="18" rx="4" fill="#0369a1"/>
+  <text x="535" y="206" text-anchor="middle" font-size="8.3" font-weight="700" fill="#ffffff">Azure Databricks Lakehouse &amp; Mosaic AI (Unity Catalog)</text>
+  <text x="335" y="226" font-size="7.7" font-weight="700" fill="#0f172a">• Spark &amp; Photon Mass-Backtester:</text>
+  <text x="335" y="239" font-size="7.5" fill="#334155">  Simulates new rules over 500k+ Delta claims with zero OLTP RU/s load</text>
+  <text x="335" y="255" font-size="7.7" font-weight="700" fill="#0f172a">• GraphFrames &amp; Mosaic AI Fraud Serving (&lt;50 ms):</text>
+  <text x="335" y="268" font-size="7.5" fill="#334155">  Detects organized workshop/appraiser rings for Fraud Agent</text>
+  <text x="335" y="281" font-size="7.4" font-weight="700" fill="#0369a1">• Actuarial Solvency II IBNR Loss Triangles &amp; Time-Travel Audit</text>
+
+  <!-- Self-Hosted Langfuse -->
+  <rect x="785" y="194" width="315" height="94" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+  <rect x="785" y="194" width="315" height="18" rx="4" fill="#475569"/>
+  <text x="942" y="206" text-anchor="middle" font-size="8.3" font-weight="700" fill="#ffffff">Self-Hosted Langfuse &amp; Eval Engine (VNet)</text>
+  <text x="795" y="226" font-size="7.6" font-weight="700" fill="#0f172a">• OTel PII Guard:</text>
+  <text x="875" y="226" font-size="7.5" fill="#334155">Scrubs free-text traces via Language PII</text>
+  <text x="795" y="242" font-size="7.6" font-weight="700" fill="#0f172a">• RAG Triad &amp; Agent Eval:</text>
+  <text x="795" y="255" font-size="7.5" fill="#334155">  Relevance, Groundedness, NDCG@3, Tool Accuracy</text>
+  <text x="795" y="272" font-size="7.6" font-weight="700" fill="#0369a1">• Closed-Loop Learning:</text>
+  <text x="795" y="284" font-size="7.4" fill="#334155">  HITL overrides → Prompt Registry &amp; Golden Set</text>
+
+  <!-- Connectors Top Lane -->
+  <path d="M 214 90 H 238" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#g-slate)"/>
+  <path d="M 432 90 H 456" fill="none" stroke="#0284c7" stroke-width="1.5" marker-end="url(#g-blue)"/>
+  <path d="M 660 90 H 684" fill="none" stroke="#0284c7" stroke-width="1.5" marker-end="url(#g-blue)"/>
+  <path d="M 882 90 H 906" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#g-slate)"/>
+
+  <!-- Backtest Bidirectional Link (Step 3 <-> Databricks) -->
+  <path d="M 558 146 V 194" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#g-blue)"/>
+  <path d="M 544 194 V 146" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#g-slate)"/>
+
+  <!-- Bottom Lane Connectors -->
+  <path d="M 285 241 H 325" fill="none" stroke="#0284c7" stroke-width="1.5" marker-end="url(#g-blue)"/>
+  <path d="M 785 241 H 745" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#g-slate)"/>
+</svg>

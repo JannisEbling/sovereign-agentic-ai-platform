@@ -1,0 +1,44 @@
+{
+  "format_version": "1.2",
+  "resource_changes": [
+    {
+      "address": "azurerm_cognitive_account.non_compliant_foundry",
+      "mode": "managed",
+      "type": "azurerm_cognitive_account",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "location": "eastus",
+          "public_network_access_enabled": true,
+          "local_auth_enabled": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_cognitive_deployment.global_gpt",
+      "mode": "managed",
+      "type": "azurerm_cognitive_deployment",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "sku": [{ "name": "GlobalStandard" }]
+        }
+      }
+    },
+    {
+      "address": "azurerm_key_vault.insecure_kv",
+      "mode": "managed",
+      "type": "azurerm_key_vault",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "location": "germanywestcentral",
+          "public_network_access_enabled": false,
+          "purge_protection_enabled": false,
+          "soft_delete_retention_days": 90,
+          "rbac_authorization_enabled": false
+        }
+      }
+    }
+  ]
+}
