@@ -39,7 +39,7 @@ End-to-end traceability linking regulatory obligations (**EU AI Act**, **GDPR**,
 1. **Azure Monitor Private Link Scope (AMPLS):** Log Analytics ingestion currently uses public endpoints; add AMPLS for strict private telemetry egress.
 2. **APIM Inbound Lockdown (Two-Step Apply):** `apim_public_network_access_enabled` defaults to `true` for initial provisioning (see [`ADR-002`](../infra/docs/adrs/ADR-002-byo-standard-agent-vnet.md)) and triggers a Conftest warning until flipped to `false`.
 3. **Egress Filtering:** `snet-app` and `snet-agent` require an Azure Firewall + UDR (`0.0.0.0/0`) and FQDN allow-lists for production egress containment.
-4. **Live Model & Cloud Validation:** Both the Terraform stack and the `BACKEND=llm` / `--judge` / `--crescendo` PyRIT modes are verified offline/schema-side and await live Azure subscription deployment and model benchmarking.
+4. **Live Infrastructure Deployment:** The Layer 4 agent and PyRIT gate (`BACKEND=llm`, `--judge`, 4-turn `--crescendo`) are live-validated across two Microsoft Foundry EU model families (`DeepSeek-V4`: 5.3% → 0.0% ASR; `gpt-5.6-luna`: 0/19 ASR, both 100% benign). The Terraform stack (`infra/`) passes `terraform validate`, 10 mock tests, OPA/Conftest negative proofs, and Trivy in CI, and awaits a live Azure subscription smoke apply.
 
 ---
 
