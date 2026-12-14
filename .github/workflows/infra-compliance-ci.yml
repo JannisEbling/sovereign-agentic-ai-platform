@@ -107,7 +107,7 @@ jobs:
       # Advisory report (exit-code 0) so documented ADR-002 bootstrap trade-offs
       # (e.g. initial APIM public access before PE creation) stay visible without breaking CI.
       - name: Run Trivy config scan on infra/
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "config"
           scan-ref: "infra"
